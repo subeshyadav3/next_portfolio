@@ -1,4 +1,7 @@
 import type { NextConfig } from "next";
+import { initOpenNextCloudflareForDev } from "@opennextjs/cloudflare";
+
+initOpenNextCloudflareForDev();
 
 function getRedirectSource(source: string): string {
   try {
@@ -23,6 +26,9 @@ const cspHeader = `
 
 const nextConfig: NextConfig = {
   serverExternalPackages: ["katex"],
+  outputFileTracingExcludes: {
+    "/*": ["./data/ioe/questions/**/*"],
+  },
   images: {
     remotePatterns: [
       {

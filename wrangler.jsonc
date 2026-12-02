@@ -1,0 +1,31 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "next-portfolio",
+  "main": ".open-next/worker.js",
+  "compatibility_date": "2026-12-02",
+  "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+  "workers_dev": false,
+  "preview_urls": false,
+  "assets": {
+    "directory": ".open-next/assets",
+    "binding": "ASSETS"
+  },
+  "vars": {
+    "AUTH_URL": "https://subeshyadav.com.np",
+    "CLOUDINARY_CLOUD_NAME": "dbfo8ibyu",
+    "NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME": "dbfo8ibyu",
+    "NEXT_PUBLIC_SITE_URL": "https://subeshyadav.com.np",
+    "NEXT_PUBLIC_IOE_ENABLED": "true",
+    "IOE_ENABLED": "true",
+    "SHOW_ALL_LANGUAGES": "false"
+  },
+  "services": [
+    {
+      "binding": "WORKER_SELF_REFERENCE",
+      "service": "next-portfolio"
+    }
+  ],
+  "observability": {
+    "enabled": true
+  }
+}

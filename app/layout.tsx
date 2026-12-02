@@ -1,4 +1,4 @@
-import { Inter, JetBrains_Mono, Source_Serif_4, Noto_Sans_Devanagari } from "next/font/google";
+import localFont from "next/font/local";
 import "./globals.css";
 import "katex/dist/katex.min.css";
 import { ThemeProvider } from "@/providers/ThemeProvider";
@@ -8,28 +8,32 @@ import { CookieConsent } from "@/components/blog/CookieConsent";
 import { ConsentAwareAnalytics } from "@/components/blog/ConsentAwareAnalytics";
 import { SiteViewTracker } from "@/components/analytics/SiteViewTracker";
 
-const inter = Inter({
-  subsets: ["latin"],
+const inter = localFont({
+  src: "./fonts/Inter-Variable.woff2",
   variable: "--font-inter",
-  weight: ["300", "400", "500", "600", "700"],
+  weight: "300 700",
+  display: "swap",
 });
 
-const jetbrainsMono = JetBrains_Mono({
-  subsets: ["latin"],
+const jetbrainsMono = localFont({
+  src: "./fonts/JetBrainsMono-Variable.woff2",
   variable: "--font-mono",
-  weight: ["400", "500", "700"],
+  weight: "400 700",
+  display: "swap",
 });
 
-const sourceSerif = Source_Serif_4({
-  subsets: ["latin"],
+const sourceSerif = localFont({
+  src: "./fonts/SourceSerif4-Variable.woff2",
   variable: "--prose-font-family-body",
-  weight: ["400", "500", "600", "700"],
+  weight: "400 700",
+  display: "swap",
 });
 
-const notoSansDevanagari = Noto_Sans_Devanagari({
-  subsets: ["devanagari"],
+const notoSansDevanagari = localFont({
+  src: "./fonts/NotoSansDevanagari-Variable.woff2",
   variable: "--font-devanagari",
-  weight: ["300", "400", "500", "600", "700"],
+  weight: "300 700",
+  display: "swap",
 });
 
 // 56 chars — within the recommended 50-60 range and packed with the main search keywords.

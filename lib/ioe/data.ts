@@ -189,7 +189,7 @@ export function getUnmappedSubjects(): IoeCatalogSubject[] {
   return catalog.subjects.filter((s) => !mapped.has(normalizeSubjectName(s.name)));
 }
 
-const QUESTION_SLUG_MAP: Record<string, string> = {
+export const QUESTION_SLUG_MAP: Record<string, string> = {
   "c-programming": "computer-programming",
   "data-structures-and-algorithms": "data-structure-and-algorithm",
   "data-structure-and-algorithum": "data-structure-and-algorithm",
@@ -236,7 +236,7 @@ interface RawSubjectQuestionsInput {
   [key: string]: unknown;
 }
 
-function normalizeQuestionsData(raw: RawSubjectQuestionsInput | null | undefined): IoeSubjectQuestions | null {
+export function normalizeQuestionsData(raw: RawSubjectQuestionsInput | null | undefined): IoeSubjectQuestions | null {
   if (!raw || !Array.isArray(raw.questions)) return null;
   const chSet = new Set<string>();
   const questions: IoeQuestion[] = raw.questions.map((q: RawQuestionInput) => {
@@ -296,25 +296,6 @@ function normalizeQuestionsData(raw: RawSubjectQuestionsInput | null | undefined
     questions,
     yearWisePapers,
   };
-}
-
-export async function getSubjectQuestions(subjectSlug: string): Promise<IoeSubjectQuestions | null> {
-  if (!subjectSlug) return null;
-  const target = QUESTION_SLUG_MAP[subjectSlug] || subjectSlug;
-  try {
-    const mod = await import(`@/data/ioe/questions/${target}.json`);
-    return normalizeQuestionsData(mod.default ?? mod);
-  } catch {
-    if (target !== subjectSlug) {
-      try {
-        const fallbackMod = await import(`@/data/ioe/questions/${subjectSlug}.json`);
-        return normalizeQuestionsData(fallbackMod.default ?? fallbackMod);
-      } catch {
-        return null;
-      }
-    }
-    return null;
-  }
 }
 
 export function getSyllabusForSubject(subjectName: string): IoeSyllabus | null {

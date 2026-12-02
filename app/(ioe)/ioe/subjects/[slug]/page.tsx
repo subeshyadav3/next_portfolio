@@ -6,11 +6,11 @@ import {
   getAllPrograms,
   getCatalogs,
   getPapersForSubject,
-  getSubjectQuestions,
   getSubjectSlugFromName,
   getSyllabusForSubject,
   normalizeSubjectName,
 } from "@/lib/ioe/data";
+import { getSubjectQuestions } from "@/lib/ioe/questions-server";
 import { PdfViewer } from "@/components/ioe/PdfViewer";
 import SyllabusSection from "@/components/ioe/SyllabusSection";
 import { QuestionBank } from "@/components/ioe/QuestionBank";
