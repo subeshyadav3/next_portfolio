@@ -56,9 +56,9 @@ function getPrismaClient(): PrismaClient {
   }
 
   if (!globalForPrisma.prisma) {
-    const connectionString =
-      cfContext?.env?.DATABASE_URL ?? process.env.DATABASE_URL;
-    globalForPrisma.prisma = buildPrismaClient(connectionString);
+    // Node build/dev: use the default Prisma engine. The Neon driver adapter
+    // requires WebSockets, which are only available in the Workers runtime.
+    globalForPrisma.prisma = buildPrismaClient();
   }
 
   return globalForPrisma.prisma;
