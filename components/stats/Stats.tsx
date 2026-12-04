@@ -1,85 +1,104 @@
 "use client";
-import { useRef } from "react";
-import { Code2, Layers, GraduationCap, Sparkles } from "lucide-react";
+import { useEffect, useRef } from "react";
+import { gsap } from "gsap";
+import { Code2, Cpu, Database, Layers } from "lucide-react";
 import CountUp from "../animations/CountUp";
 import projectsData from "../projects/projectsData";
+import {
+  prefersReducedMotion,
+  registerScrollBatch,
+} from "@/lib/animations/scroll-reveal";
 
 export default function Stats() {
   const sectionRef = useRef<HTMLElement>(null);
   const projectCount = projectsData.length;
 
+  useEffect(() => {
+    if (prefersReducedMotion() || !sectionRef.current) return;
+
+    const ctx = gsap.context(() => {
+      registerScrollBatch(sectionRef.current!, ".stat-cell", {
+        y: 22,
+        scale: 0.96,
+        duration: 0.55,
+        stagger: 0.08,
+      });
+    }, sectionRef);
+
+    return () => ctx.revert();
+  }, []);
+
   const stats = [
     {
-      icon: <Code2 size={20} className="text-green" />,
-      label: "Projects Shipped",
-      value: <CountUp to={projectCount} />,
-      suffix: "+",
-      color: "green",
-    },
-    {
-      icon: <Layers size={20} className="text-blue" />,
-      label: "Technologies",
-      value: <CountUp to={20} />,
-      suffix: "+",
-      color: "blue",
-    },
-    {
-      icon: <GraduationCap size={20} className="text-orange" />,
-      label: "Year at Pulchowk",
-      value: <span className="text-primary">3rd</span>,
-      suffix: "",
-      color: "orange",
-    },
-    {
-      icon: <Sparkles size={20} className="text-purple" />,
-      label: "Status",
+      icon: Code2,
+      label: "Systems Built",
       value: (
-        <span className="flex items-center gap-2">
-          <span className="relative flex h-2 w-2">
-            <span className="absolute inset-0 rounded-full bg-green opacity-75 animate-ping" />
-            <span className="relative rounded-full h-2 w-2 bg-green" />
-          </span>
-          <span className="text-primary">Open</span>
-        </span>
+        <>
+          <CountUp to={projectCount} />
+          <span className="text-base sm:text-lg text-muted">+</span>
+        </>
       ),
-      suffix: "",
-      color: "green",
+      detail: "Full-stack & ML apps",
+    },
+    {
+      icon: Layers,
+      label: "IOE Study Hubs",
+      value: (
+        <>
+          <CountUp to={80} />
+          <span className="text-base sm:text-lg text-muted">+</span>
+        </>
+      ),
+      detail: "Chapter-wise TU PYQs",
+    },
+    {
+      icon: Cpu,
+      label: "Core Stack",
+      value: <span className="text-primary text-lg sm:text-2xl">TypeScript</span>,
+      detail: "Next.js & Node.js",
+    },
+    {
+      icon: Database,
+      label: "Data Layer",
+      value: <span className="text-primary text-lg sm:text-2xl">Postgres</span>,
+      detail: "Prisma, MySQL & Mongo",
     },
   ];
 
   return (
-    <section id="stats" ref={sectionRef} className="py-20 px-6 sm:px-0 relative">
-      <div className="max-w-[900px] mx-auto w-full">
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-          {stats.map((stat, index) => (
-            <div
-              key={index}
-              className="stat-card p-6 group cursor-default"
-              style={{
-                backgroundColor: "rgba(22, 27, 34, 0.5)",
-                border: "1px solid var(--border)",
-              }}
-            >
-              <div className="flex items-center gap-2 mb-4">
-                <span className="p-2 rounded-lg transition-all duration-300 group-hover:scale-110 group-hover:shadow-lg"
-                  style={{
-                    backgroundColor:
-                      stat.color === "green" ? "rgba(61,214,140,0.1)" :
-                      stat.color === "blue" ? "rgba(96,165,250,0.1)" :
-                      stat.color === "orange" ? "rgba(249,115,22,0.1)" :
-                      "rgba(168,85,247,0.1)",
-                  }}
-                >
-                  {stat.icon}
-                </span>
-                <span className="mono text-[10px] text-muted uppercase tracking-widest">{stat.label}</span>
+    <section
+      id="stats"
+      ref={sectionRef}
+      className="py-6 sm:py-10 px-4 sm:px-6 md:px-16 relative"
+    >
+      <div className="max-w-[1040px] mx-auto w-full">
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+          {stats.map((stat) => {
+            const Icon = stat.icon;
+            return (
+              <div
+                key={stat.label}
+                className="stat-cell stat-card rounded-xl p-4 sm:p-6 flex flex-col justify-between min-w-0"
+                style={{
+                  backgroundColor: "rgba(13, 17, 23, 0.72)",
+                  border: "1px solid var(--border)",
+                }}
+              >
+                <div className="flex items-center justify-between gap-2 mb-2.5 sm:mb-3">
+                  <span className="mono text-[10px] sm:text-[11px] uppercase tracking-wider text-muted truncate">
+                    {stat.label}
+                  </span>
+                  <Icon size={15} className="text-green shrink-0" />
+                </div>
+                <div className="text-2xl sm:text-3xl font-bold mono text-primary leading-none">
+                  {stat.value}
+                </div>
+                <p className="text-[11px] sm:text-xs text-secondary mt-2 truncate">
+                  {stat.detail}
+                </p>
               </div>
-              <div className="text-3xl mono font-bold flex items-baseline gap-1">
-                {stat.value}
-                {stat.suffix && <span className="text-lg text-muted">{stat.suffix}</span>}
-              </div>
-            </div>
-          ))}
+            );
+          })}
         </div>
       </div>
     </section>

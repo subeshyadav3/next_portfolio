@@ -1,158 +1,206 @@
 "use client";
-import { useRef, useState, useEffect } from "react";
+import { useEffect, useRef, useState } from "react";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import ProjectCard from "./projectcard";
 import projectsData from "./projectsData";
-import { ExternalLink, Github, ArrowRight, Sparkles } from "lucide-react";
+import { ExternalLink, Github, ChevronDown, ChevronUp, Terminal } from "lucide-react";
+import {
+  prefersReducedMotion,
+  registerScrollBatch,
+} from "@/lib/animations/scroll-reveal";
 
 gsap.registerPlugin(ScrollTrigger);
 
 export default function ProjectsPage() {
-  const featuredRef = useRef<HTMLDivElement>(null);
-  const cardRef = useRef<HTMLDivElement[]>([]);
+  const sectionRef = useRef<HTMLElement>(null);
   const [showMore, setShowMore] = useState(false);
+  const [featuredImgIdx, setFeaturedImgIdx] = useState(0);
+  const [featuredImgErr, setFeaturedImgErr] = useState(false);
 
   const featured = projectsData[0];
   const rest = projectsData.slice(1);
-  const visibleRest = showMore ? rest : rest.slice(0, 2);
+  const visibleRest = showMore ? rest : rest.slice(0, 4);
+  const featuredImages = featured.photo;
+  const activeFeaturedSrc = featuredImages[featuredImgIdx] ?? featuredImages[0];
 
   useEffect(() => {
-    const ctx = gsap.context(() => {
-      if (featuredRef.current) {
-        gsap.fromTo(
-          featuredRef.current.querySelector(".featured-content"),
-          { opacity: 0, x: -60, filter: "blur(10px)" },
-          {
-            opacity: 1,
-            x: 0,
-            filter: "blur(0px)",
-            duration: 1,
-            ease: "power3.out",
-            scrollTrigger: {
-              trigger: featuredRef.current,
-              start: "top 70%",
-              toggleActions: "play none none reverse",
-            },
-          }
-        );
-        gsap.fromTo(
-          featuredRef.current.querySelector(".featured-image"),
-          { opacity: 0, scale: 0.95, filter: "blur(10px)" },
-          {
-            opacity: 1,
-            scale: 1,
-            filter: "blur(0px)",
-            duration: 1,
-            delay: 0.2,
-            ease: "power3.out",
-            scrollTrigger: {
-              trigger: featuredRef.current,
-              start: "top 70%",
-              toggleActions: "play none none reverse",
-            },
-          }
-        );
-        // Parallax on image
-        gsap.to(featuredRef.current.querySelector(".featured-image"), {
-          y: -40,
-          ease: "none",
-          scrollTrigger: {
-            trigger: featuredRef.current,
-            start: "top bottom",
-            end: "bottom top",
-            scrub: true,
-          },
-        });
-      }
+    if (prefersReducedMotion() || !sectionRef.current) return;
 
-      cardRef.current.forEach((card, i) => {
-        if (!card) return;
+    const ctx = gsap.context(() => {
+      registerScrollBatch(sectionRef.current!, ".projects-header", {
+        y: 22,
+        duration: 0.55,
+        stagger: 0.08,
+      });
+
+      registerScrollBatch(sectionRef.current!, ".featured-content", {
+        x: -22,
+        y: 18,
+        duration: 0.65,
+      });
+
+      registerScrollBatch(sectionRef.current!, ".featured-media", {
+        x: 22,
+        y: 18,
+        scale: 0.96,
+        duration: 0.7,
+      });
+
+      const mm = gsap.matchMedia();
+      mm.add("(min-width: 1024px)", () => {
         gsap.fromTo(
-          card,
-          { y: 30, opacity: 0, rotateX: -5 },
+          ".featured-parallax",
+          { y: -12 },
           {
-            y: 0,
-            opacity: 1,
-            rotateX: 0,
-            delay: 0.08 * i,
-            duration: 0.6,
-            ease: "power3.out",
+            y: 12,
+            ease: "none",
             scrollTrigger: {
-              trigger: card,
-              start: "top 85%",
-              toggleActions: "play none none reverse",
+              trigger: ".featured-project",
+              start: "top bottom",
+              end: "bottom top",
+              scrub: true,
             },
           }
         );
       });
-    });
+    }, sectionRef);
+
+    return () => ctx.revert();
+  }, []);
+
+  useEffect(() => {
+    if (prefersReducedMotion() || !sectionRef.current) return;
+
+    const ctx = gsap.context(() => {
+      registerScrollBatch(sectionRef.current!, ".project-reveal", {
+        y: 28,
+        scale: 0.97,
+        duration: 0.6,
+        stagger: 0.1,
+      });
+    }, sectionRef);
+
+    ScrollTrigger.refresh();
     return () => ctx.revert();
   }, [showMore]);
 
   return (
-    <section id="projects" className="min-h-screen px-6 sm:px-0 py-24 relative">
-      {/* Background glow */}
-      <div className="absolute top-1/3 right-0 w-[400px] h-[400px] bg-green opacity-[0.03] rounded-full blur-[100px]" />
+    <section
+      id="projects"
+      ref={sectionRef}
+      className="px-4 sm:px-6 md:px-16 py-14 sm:py-20 lg:py-24 relative"
+    >
+      <div className="max-w-[1040px] mx-auto w-full relative z-10">
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 sm:gap-4 mb-7 sm:mb-10">
+          <div>
+            <p className="projects-header mono text-xs text-orange uppercase tracking-widest mb-2.5 sm:mb-3">
+              04 / selected work
+            </p>
+            <h2 className="projects-header text-2xl sm:text-4xl font-bold text-primary tracking-tight">
+              Featured Systems &amp; Projects
+            </h2>
+          </div>
+          <a
+            href="https://github.com/subeshyadav3"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="projects-header mono text-xs text-secondary hover:text-green transition-colors inline-flex items-center gap-1.5 w-fit"
+          >
+            <Github size={14} />
+            <span>All repositories on GitHub</span>
+          </a>
+        </div>
 
-      <div className="max-w-[1000px] mx-auto w-full relative z-10">
-        <p className="mono text-xs text-orange uppercase tracking-widest mb-4 flex items-center gap-2">
-          <Sparkles size={14} />
-          05 / projects
-        </p>
-        <h2 className="text-3xl sm:text-4xl font-bold gradient-text mb-12">
-          Projects
-        </h2>
-
-        {/* Featured project */}
+        {/* Featured project with interactive screenshot switcher */}
         <div
-          ref={featuredRef}
-          className="featured-project relative mb-16 p-8 sm:p-12 overflow-hidden group"
+          className="featured-project relative mb-6 sm:mb-10 rounded-2xl p-4 sm:p-8 lg:p-10 overflow-hidden group"
           style={{
-            backgroundColor: "rgba(13, 17, 23, 0.6)",
+            backgroundColor: "rgba(13, 17, 23, 0.82)",
             border: "1px solid var(--border)",
-            backdropFilter: "blur(12px)",
           }}
         >
-          {/* Animated border glow */}
-          <div className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-500 pointer-events-none"
-            style={{
-              background: "linear-gradient(135deg, rgba(61,214,140,0.05), rgba(96,165,250,0.05), rgba(168,85,247,0.05))",
-            }}
-          />
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-center">
+            {/* Image preview shown first on mobile for immediate visual clarity */}
+            <div className="featured-media order-first lg:order-last lg:col-span-6 space-y-3">
+              <div
+                className="overflow-hidden rounded-xl border border-white/10 bg-[#0b1017]"
+                style={{ aspectRatio: "16/10" }}
+              >
+                {activeFeaturedSrc && !featuredImgErr ? (
+                  /* eslint-disable-next-line @next/next/no-img-element */
+                  <img
+                    src={activeFeaturedSrc}
+                    alt={`${featured.title} preview ${featuredImgIdx + 1}`}
+                    width={640}
+                    height={400}
+                    loading="lazy"
+                    onError={() => setFeaturedImgErr(true)}
+                    className="featured-parallax w-full h-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
+                  />
+                ) : (
+                  <div className="w-full h-full flex flex-col items-center justify-center p-6 text-center">
+                    <Terminal size={28} className="text-green mb-2" />
+                    <span className="mono text-xs text-secondary">
+                      {featured.title}
+                    </span>
+                  </div>
+                )}
+              </div>
 
-          <div className="absolute top-4 right-4 mono text-[10px] text-orange uppercase tracking-widest flex items-center gap-1">
-            <Sparkles size={10} />
-            Featured
-          </div>
+              {featuredImages.length > 1 && (
+                <div className="flex items-center gap-2 overflow-x-auto pb-1">
+                  {featuredImages.map((img, i) => (
+                    <button
+                      key={img}
+                      type="button"
+                      onClick={() => {
+                        setFeaturedImgErr(false);
+                        setFeaturedImgIdx(i);
+                      }}
+                      className={`mono text-[10px] px-2.5 py-1 rounded border transition-colors shrink-0 ${
+                        i === featuredImgIdx
+                          ? "border-green text-green bg-green/10"
+                          : "border-white/10 text-muted hover:text-primary"
+                      }`}
+                    >
+                      Screen {i + 1}
+                    </button>
+                  ))}
+                </div>
+              )}
+            </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-8 items-center relative z-10">
-            <div className="featured-content">
-              <h3 className="text-2xl sm:text-3xl font-bold text-primary mb-4 leading-tight">
+            <div className="featured-content order-last lg:order-first lg:col-span-6">
+              <div className="inline-flex items-center gap-2 mono text-[10px] uppercase tracking-widest px-2.5 py-1 rounded bg-green/10 text-green border border-green/20 mb-3 sm:mb-4">
+                Featured Case Study
+              </div>
+              <h3 className="text-xl sm:text-3xl font-bold text-primary mb-2.5 sm:mb-3 leading-tight">
                 {featured.title}
               </h3>
-              <p className="text-sm text-secondary leading-relaxed mb-6">{featured.description}</p>
-              <div className="flex flex-wrap gap-1.5 mb-6">
+              <p className="text-sm sm:text-base text-secondary leading-relaxed mb-5 sm:mb-6">
+                {featured.description}
+              </p>
+              <div className="flex flex-wrap gap-1.5 mb-6 sm:mb-7">
                 {featured.stack.map((s) => (
                   <span
                     key={s}
-                    className="mono text-[11px] px-2.5 py-1 transition-all duration-300 hover:scale-105"
+                    className="skill-tag mono text-[11px] px-2.5 py-1 rounded-md text-blue"
                     style={{
-                      backgroundColor: "rgba(22, 27, 34, 0.8)",
+                      backgroundColor: "rgba(22, 27, 34, 0.9)",
                       border: "1px solid var(--border)",
-                      color: "var(--accent-blue)",
                     }}
                   >
                     {s}
                   </span>
                 ))}
               </div>
-              <div className="flex gap-3">
+              <div className="flex flex-wrap gap-2.5 sm:gap-3">
                 <a
                   href={featured.projectLink}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="btn-glow mono text-xs uppercase tracking-wider px-5 py-2.5 inline-flex items-center gap-2 transition-all duration-300"
+                  className="btn-glow flex-1 sm:flex-none justify-center mono text-xs uppercase tracking-wider px-5 py-2.5 rounded-lg inline-flex items-center gap-2 whitespace-nowrap"
                   style={{
                     backgroundColor: "var(--accent-green)",
                     color: "var(--bg-base)",
@@ -160,75 +208,65 @@ export default function ProjectsPage() {
                   }}
                 >
                   <ExternalLink size={14} />
-                  View Live
+                  Live Demo
                 </a>
                 <a
                   href={featured.githubLink}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="mono text-xs uppercase tracking-wider px-5 py-2.5 inline-flex items-center gap-2 transition-all duration-300 neon-hover"
+                  className="flex-1 sm:flex-none justify-center mono text-xs uppercase tracking-wider px-5 py-2.5 rounded-lg inline-flex items-center gap-2 transition-colors hover:border-green whitespace-nowrap"
                   style={{
                     border: "1px solid var(--border)",
-                    color: "var(--text-secondary)",
+                    color: "var(--text-primary)",
+                    backgroundColor: "rgba(22, 27, 34, 0.6)",
                   }}
                 >
                   <Github size={14} />
-                  Source
+                  Source Code
                 </a>
-              </div>
-            </div>
-
-            <div
-              className="featured-image-wrap overflow-hidden"
-              style={{ aspectRatio: "4/3" }}
-            >
-              <div className="featured-image w-full h-full transform transition-transform duration-700 hover:scale-105">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  src={Array.isArray(featured.photo) ? featured.photo[0] : featured.photo}
-                  alt={featured.title}
-                  width={600}
-                  height={450}
-                  loading="lazy"
-                  className="w-full h-full object-cover"
-                />
               </div>
             </div>
           </div>
         </div>
 
-        {/* Other projects header */}
-        <div className="flex items-center gap-3 mb-6">
-          <ArrowRight size={14} className="text-orange animate-pulse" />
-          <p className="mono text-xs text-orange uppercase tracking-widest">More work</p>
-        </div>
-
-        {/* Remaining projects */}
-        <div className="flex flex-col gap-4" style={{ perspective: "1000px" }}>
+        {/* Remaining projects grid */}
+        <div className="projects-grid grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-5">
           {visibleRest.map((project, i) => (
-            <div key={i} ref={(el) => { cardRef.current[i] = el!; }}>
-              <ProjectCard
-                title={project.title}
-                description={project.description}
-                photo={project.photo}
-                stack={project.stack}
-                projectLink={project.projectLink}
-                githubLink={project.githubLink}
-                index={i}
-              />
-            </div>
+            <ProjectCard
+              key={project.title}
+              title={project.title}
+              tagline={project.tagline}
+              description={project.description}
+              photo={project.photo}
+              stack={project.stack}
+              projectLink={project.projectLink}
+              githubLink={project.githubLink}
+              index={i}
+            />
           ))}
         </div>
 
-        {rest.length > 2 && (
+        {rest.length > 4 && (
           <button
+            type="button"
             onClick={() => setShowMore(!showMore)}
-            className="w-full mt-8 py-4 mono text-xs text-muted hover:text-primary transition-all duration-300 neon-hover group"
-            style={{ border: "1px solid var(--border)", backgroundColor: "transparent" }}
+            className="w-full mt-5 sm:mt-6 py-3.5 rounded-xl mono text-xs text-secondary hover:text-green transition-colors inline-flex items-center justify-center gap-2"
+            style={{
+              border: "1px solid var(--border)",
+              backgroundColor: "rgba(13, 17, 23, 0.5)",
+            }}
           >
-            <span className="group-hover:text-green transition-colors">
-              {showMore ? "show less ↑" : `show ${rest.length - 2} more ↓`}
-            </span>
+            {showMore ? (
+              <>
+                <span>Show fewer projects</span>
+                <ChevronUp size={14} />
+              </>
+            ) : (
+              <>
+                <span>Show {rest.length - 4} more projects</span>
+                <ChevronDown size={14} />
+              </>
+            )}
           </button>
         )}
       </div>

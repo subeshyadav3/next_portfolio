@@ -35,7 +35,7 @@ export default function CountUp({ to, duration = 1.5, prefix = "", suffix = "", 
         onUpdate: () => setValue(Math.round(counter.v)),
         scrollTrigger: {
           trigger: el,
-          start: "top 85%",
+          start: "top 92%",
           toggleActions: "play none none reverse",
         },
       });

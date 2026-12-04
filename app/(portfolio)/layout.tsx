@@ -4,6 +4,7 @@ import SidebarLeft from "@/components/sidebars/sidebarRight";
 import Footer from "@/components/footer/Footer";
 import DotGrid from "@/components/background/DotGrid";
 import ScrollProgress from "@/components/ui/ScrollProgress";
+import ScrollTriggerSync from "@/components/animations/ScrollTriggerSync";
 
 export default function PortfolioLayout({
   children,
@@ -16,6 +17,7 @@ export default function PortfolioLayout({
         Skip to content
       </a>
       <ScrollProgress />
+      <ScrollTriggerSync />
       <DotGrid />
       <Navbar />
       <SidebarLeft />

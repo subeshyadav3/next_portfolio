@@ -1,53 +1,48 @@
 "use client";
 import { useRef, useEffect } from "react";
 import { gsap } from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { Github, Linkedin, ArrowUpRight, Heart } from "lucide-react";
 import { IOE_UI_VISIBLE } from "@/lib/ioe/config";
 import Link from "next/link";
-
-gsap.registerPlugin(ScrollTrigger);
+import {
+  prefersReducedMotion,
+  registerScrollBatch,
+} from "@/lib/animations/scroll-reveal";
 
 export default function Footer() {
   const footerRef = useRef<HTMLElement>(null);
   const today = new Date().toISOString().split("T")[0];
 
   useEffect(() => {
+    if (prefersReducedMotion() || !footerRef.current) return;
+
     const ctx = gsap.context(() => {
-      gsap.fromTo(
-        footerRef.current?.querySelectorAll(".footer-animate"),
-        { opacity: 0, y: 20 },
-        {
-          opacity: 1,
-          y: 0,
-          duration: 0.6,
-          stagger: 0.1,
-          ease: "power3.out",
-          scrollTrigger: {
-            trigger: footerRef.current,
-            start: "top 90%",
-            toggleActions: "play none none reverse",
-          },
-        }
-      );
+      registerScrollBatch(footerRef.current!, ".footer-animate", {
+        y: 18,
+        scale: 0.99,
+        duration: 0.55,
+        stagger: 0.08,
+        start: "top 95%",
+      });
     }, footerRef);
+
     return () => ctx.revert();
   }, []);
 
   return (
     <footer
       ref={footerRef}
-      className="py-16 px-4 sm:px-6 relative overflow-hidden"
+      className="py-12 sm:py-16 px-4 sm:px-6 md:px-16 relative overflow-hidden"
       style={{ borderTop: "1px solid var(--border)" }}
     >
-      <div className="max-w-[900px] mx-auto">
+      <div className="max-w-[1040px] mx-auto">
         {/* Terminal-style intro */}
         <pre
           className="footer-animate mono text-xs leading-relaxed mb-8 whitespace-pre-wrap"
           style={{ color: "var(--text-secondary)" }}
         >
 {`$ cat ~/.subesh
-> Subesh Yadav · Full-Stack Developer
+> Subesh Yadav · Full-Stack Developer & IOE Intern
 > Based in Nepal · UTC+5:45
 > Last deployed: ${today}
 
