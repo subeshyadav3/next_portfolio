@@ -19,9 +19,11 @@ import {
   ExamTip,
   KeyPoints,
   Quote,
+  PullQuote as MdxPullQuote,
 } from "@/components/mdx/academic";
 import {
   ComparisonTable,
+  Figure,
 } from "@/components/mdx/layout";
 import { ResponsiveTable } from "@/components/blog/ResponsiveTable";
 import {
@@ -83,10 +85,12 @@ export function mdxComponents(category: string) {
     ExamTip,
     KeyPoints,
     Quote,
+    PullQuote: MdxPullQuote,
 
     // --- Layout ---------------------------------------------------------
     ComparisonTable,
     ResponsiveTable,
+    Figure,
 
     // --- Media ----------------------------------------------------------
     YouTube,

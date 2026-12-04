@@ -279,7 +279,6 @@ export default async function BlogPostPage({ params }: PageProps) {
                 <AuthorCard
                   name={post.author}
                   authorSlug={post.authorSlug}
-                  bio="Writer and educator sharing Nepali essays, poems, literature, and study notes."
                 />
               </div>
 

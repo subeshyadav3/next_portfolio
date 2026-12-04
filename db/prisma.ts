@@ -1,5 +1,6 @@
 import { PrismaClient } from "@prisma/client";
-import { PrismaNeon } from "@prisma/adapter-neon";
+import { PrismaClient as WasmPrismaClient } from "@prisma/client/wasm";
+import { PrismaNeonHTTP } from "@prisma/adapter-neon";
 
 const CLOUDFLARE_CONTEXT_SYMBOL = Symbol.for("__cloudflare-context__");
 
@@ -15,27 +16,13 @@ const globalForPrisma = globalThis as unknown as {
   prisma: PrismaClient | undefined;
 };
 
-// In Cloudflare Workers, I/O objects (such as Neon WebSocket pools) cannot be
-// shared across requests. Scope one PrismaClient per request ExecutionContext.
-const requestClients = new WeakMap<object, PrismaClient>();
+// Cache one stateless HTTP-backed client per connectionString in Workers.
+const workerClients = new Map<string, PrismaClient>();
 
 function getCloudflareContextIfAvailable(): CloudflareContextLike | undefined {
   return (globalThis as Record<symbol, CloudflareContextLike | undefined>)[
     CLOUDFLARE_CONTEXT_SYMBOL
   ];
-}
-
-function buildPrismaClient(connectionString?: string): PrismaClient {
-  const log: ("error" | "warn")[] =
-    process.env.NODE_ENV === "development" ? ["error", "warn"] : ["error"];
-
-  if (connectionString) {
-    const adapter = new PrismaNeon({ connectionString });
-    return new PrismaClient({ adapter, log });
-  }
-
-  // Fallback for build-time / SSG when DATABASE_URL is not set.
-  return new PrismaClient({ log });
 }
 
 function getPrismaClient(): PrismaClient {
@@ -44,21 +31,30 @@ function getPrismaClient(): PrismaClient {
     typeof navigator !== "undefined" &&
     navigator.userAgent === "Cloudflare-Workers";
 
-  if (isWorkersRuntime && cfContext?.ctx) {
-    const existing = requestClients.get(cfContext.ctx);
+  const log: ("error" | "warn")[] =
+    process.env.NODE_ENV === "development" ? ["error", "warn"] : ["error"];
+
+  if (isWorkersRuntime) {
+    const connectionString =
+      cfContext?.env?.DATABASE_URL ?? process.env.DATABASE_URL;
+    if (!connectionString) {
+      throw new Error("DATABASE_URL is not configured in Cloudflare Workers env");
+    }
+    const existing = workerClients.get(connectionString);
     if (existing) return existing;
 
-    const connectionString =
-      cfContext.env?.DATABASE_URL ?? process.env.DATABASE_URL;
-    const client = buildPrismaClient(connectionString);
-    requestClients.set(cfContext.ctx, client);
+    const adapter = new PrismaNeonHTTP(connectionString, {});
+    const client = new WasmPrismaClient({
+      adapter,
+      log,
+    }) as unknown as PrismaClient;
+    workerClients.set(connectionString, client);
     return client;
   }
 
   if (!globalForPrisma.prisma) {
-    // Node build/dev: use the default Prisma engine. The Neon driver adapter
-    // requires WebSockets, which are only available in the Workers runtime.
-    globalForPrisma.prisma = buildPrismaClient();
+    // Node build/dev: use the default native Prisma engine.
+    globalForPrisma.prisma = new PrismaClient({ log });
   }
 
   return globalForPrisma.prisma;

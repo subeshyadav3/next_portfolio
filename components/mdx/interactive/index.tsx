@@ -145,20 +145,36 @@ function stringifyAnswer(node: ReactNode): string {
 
 function stringifyChildren(node: ReactNode): string {
   if (typeof node === "string" || typeof node === "number") return String(node);
-  if (Array.isArray(node)) return node.map(stringifyChildren).join(" ");
-  if (node && typeof node === "object" && "props" in node) {
-    return stringifyChildren((node as { props: { children?: ReactNode } }).props.children);
+  if (Array.isArray(node)) return node.map(stringifyChildren).join("");
+  if (node && typeof node === "object" && "type" in node && "props" in node) {
+    const el = node as { type: unknown; props: { children?: ReactNode } };
+    const inner = stringifyChildren(el.props?.children);
+    const tag = typeof el.type === "string" ? el.type : "";
+    if (tag === "br") return "\n";
+    if (["p", "div", "li", "h2", "h3", "h4", "blockquote"].includes(tag)) {
+      return `${inner}\n`;
+    }
+    return inner;
   }
   return "";
 }
 
 function parseFaqItems(children: ReactNode): FaqItem[] {
-  const text = stringifyChildren(children);
+  const text = stringifyChildren(children).replace(/\r\n/g, "\n").trim();
+  if (!text) return [];
+
   const items: FaqItem[] = [];
-  const regex = /\*\*Question\*\*:\s*([^]*?)\s*\*\*Answer\*\*:\s*([^]*?)(?=\*\*Question\*\*:|$)/g;
+  // Matches both raw markdown (**Question**: / **Answer**:) and compiled MDX
+  // where **Question** has been rendered as <strong>Question</strong>.
+  const qaRegex =
+    /(?:^|\n)\s*(?:\*\*)?(?:Question|Q)\s*\d*(?:\*\*)?\s*:\s*([\s\S]*?)\n?\s*(?:\*\*)?(?:Answer|A)(?:\*\*)?\s*:\s*([\s\S]*?)(?=\n\s*(?:\*\*)?(?:Question|Q)\s*\d*(?:\*\*)?\s*:|$)/gi;
   let match;
-  while ((match = regex.exec(text)) !== null) {
-    items.push({ question: match[1].trim(), answer: match[2].trim() });
+  while ((match = qaRegex.exec(text)) !== null) {
+    const question = match[1].replace(/\*\*/g, "").trim();
+    const answer = match[2].trim();
+    if (question && answer) {
+      items.push({ question, answer });
+    }
   }
   return items;
 }

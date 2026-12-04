@@ -176,6 +176,7 @@ export function extractTableOfContents(content: string): TocItem[] {
   while ((match = headingRegex.exec(content)) !== null) {
     const level = match[1].length;
     const text = match[2].replace(/\*\*/g, "").replace(/__/g, "").trim();
+    if (/^table of contents$/i.test(text)) continue;
     const id = slugifyHeading(text);
     items.push({ id, text, level });
   }
