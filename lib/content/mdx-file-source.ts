@@ -54,6 +54,7 @@ function readPostFile(filePath: string): NormalizedPost | null {
       image: data.image ?? "",
       readingTime: data.readingTime ?? 0,
       featured: data.featured ?? false,
+      noindex: Boolean(data.noindex),
       language,
       source: "FILE",
     };

@@ -27,6 +27,7 @@ export interface NormalizedPost {
   image: string;
   readingTime: number;
   featured: boolean;
+  noindex?: boolean;
   language: PostLanguage;
 
   // Optional educational metadata (only present for DB posts)

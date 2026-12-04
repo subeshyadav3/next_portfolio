@@ -43,6 +43,7 @@ function toNormalized(p: DbPost): NormalizedPost {
     image: p.coverMedia?.secureUrl ?? "",
     readingTime: p.readingTimeMin,
     featured: p.featured,
+    noindex: p.noindex,
     language: (p.language as "en" | "ne") ?? "en",
     classLevel: p.classLevel,
     subject: p.subject,

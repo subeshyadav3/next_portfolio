@@ -6,7 +6,7 @@ import { getCategoryDescription } from "./categories";
 const BLOG_TITLE = `${BLOG_NAME} | ${SITE_NAME}`;
 const BLOG_DESCRIPTION = SITE_DESCRIPTION;
 
-export function generatePostMetadata(post: Post): Metadata {
+export function generatePostMetadata(post: Post & { noindex?: boolean }): Metadata {
   const description = post.description || post.title;
   const url = `${SITE_URL}/blog/${post.slug}`;
   const image = post.image || `${SITE_URL}/blog/opengraph-image`;
@@ -17,6 +17,7 @@ export function generatePostMetadata(post: Post): Metadata {
     alternates: {
       canonical: url,
     },
+    ...(post.noindex ? { robots: { index: false, follow: true } } : {}),
     authors: [{ name: post.author, url: post.authorUrl }],
     keywords: [post.category, ...post.tags],
     openGraph: {

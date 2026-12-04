@@ -36,12 +36,14 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     categoryLastModified.set(slug, Math.max(categoryLastModified.get(slug) ?? 0, t));
   }
 
-  const postUrls = posts.map((post) => ({
-    url: `${SITE_URL}/blog/${post.slug}`,
-    lastModified: new Date(post.updated),
-    changeFrequency: "monthly" as const,
-    priority: 0.8,
-  }));
+  const postUrls = posts
+    .filter((post) => !post.noindex)
+    .map((post) => ({
+      url: `${SITE_URL}/blog/${post.slug}`,
+      lastModified: new Date(post.updated),
+      changeFrequency: "monthly" as const,
+      priority: 0.8,
+    }));
 
   const categoryUrls = categories
     .filter((category) => category.count > 0 && !REDIRECTING_CATEGORY_SLUGS.has(category.slug))
