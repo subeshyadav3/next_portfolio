@@ -18,23 +18,20 @@ interface NavItem {
 
 const BLOG_NAV: NavItem[] = [
   { label: "Essays", href: "/blog/category/essays", color: getCategoryAccent("essays") },
-  { label: "Poems", href: "/blog/category/poems", color: getCategoryAccent("poems") },
-  { label: "Shayari & Gajal", href: "/blog/category/shayari", color: getCategoryAccent("shayari") },
   { label: "Stories", href: "/blog/category/stories", color: getCategoryAccent("stories") },
   {
     label: "Exam Notes",
-    color: getCategoryAccent("see"),
+    color: getCategoryAccent("class-10"),
     children: [
-      { label: "SEE", href: "/blog/category/class-10" },
-      { label: "BLE", href: "/blog/category/class-8" },
       { label: "Class 7", href: "/blog/category/class-7" },
-      { label: "Class 8", href: "/blog/category/class-8" },
+      { label: "Class 8 (BLE)", href: "/blog/category/class-8" },
       { label: "Class 9", href: "/blog/category/class-9" },
-      { label: "Class 10", href: "/blog/category/class-10" },
+      { label: "Class 10 (SEE)", href: "/blog/category/class-10" },
       { label: "Class 11", href: "/blog/category/class-11" },
+      { label: "Class 12 (NEB)", href: "/blog/category/class-12" },
     ],
   },
-  { label: "Reviews", href: "/blog/category/reviews", color: getCategoryAccent("reviews") },
+  { label: "IOE Papers", href: "/ioe", color: getCategoryAccent("class-12") },
   { label: "About", href: "/blog/about", color: getCategoryAccent("essays") },
   { label: "Contact", href: "/blog/contact", color: getCategoryAccent("essays") },
 ];

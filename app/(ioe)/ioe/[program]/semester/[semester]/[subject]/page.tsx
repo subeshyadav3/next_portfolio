@@ -7,8 +7,10 @@ import {
   getPapersForSubject,
   getSyllabusForSubject,
   getAssessmentScheme,
+  getSubjectPrimaryPath,
   getSubjectSlugFromName,
 } from "@/lib/ioe/data";
+import { hasQuestionBankForSubject } from "@/lib/ioe/server-helpers";
 import { getSubjectQuestions } from "@/lib/ioe/questions-server";
 import { SubjectStudyHub } from "@/components/ioe/SubjectStudyHub";
 import { buildIoeMetadata, breadcrumbLd, jsonLd, learningResourceLd } from "@/lib/ioe/seo";
@@ -48,10 +50,14 @@ export async function generateMetadata({ params }: PageProps) {
   const catalog = findCatalogSubject(subjectRow?.title ?? "");
   if (!subjectRow || !catalog) return {};
   const currentPath = `/ioe/${programSlug}/semester/${semester}/${subjectSlug}`;
+  const primaryPath = getSubjectPrimaryPath(subjectRow.title);
+  const hasBank = hasQuestionBankForSubject(subjectRow.title);
   return buildIoeMetadata({
     title: `${subjectRow.title} IOE PYQ Past Year Questions & Syllabus PDF`,
     description: `Browse ${subjectRow.title} (${subjectRow.code}) IOE past year question papers (PYQ PDF) for ${program.fullName} Semester ${semester}, with a curriculum syllabus breakdown and archive source details.`,
     path: currentPath,
+    canonicalPath: primaryPath,
+    noIndex: !hasBank || currentPath !== primaryPath,
     keywords: [
       `${subjectRow.title} IOE PYQ`,
       `${subjectRow.title} past year question`,

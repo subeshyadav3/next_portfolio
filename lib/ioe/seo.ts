@@ -15,10 +15,13 @@ export interface IoePageSeo {
   title: string;
   description: string;
   path: string;
+  canonicalPath?: string;
   keywords?: string[];
+  noIndex?: boolean;
 }
 
 export function buildIoeMetadata(seo: IoePageSeo): Metadata {
+  const canonical = ioeAbsolute(seo.canonicalPath ?? seo.path);
   return {
     metadataBase: new URL(SITE_URL),
     title: seo.title,
@@ -30,7 +33,8 @@ export function buildIoeMetadata(seo: IoePageSeo): Metadata {
       "Tribhuvan University engineering",
       "IOE exam PDF download",
     ],
-    alternates: { canonical: ioeAbsolute(seo.path) },
+    alternates: { canonical },
+    ...(seo.noIndex ? { robots: { index: false, follow: true } } : {}),
     openGraph: {
       title: seo.title,
       description: seo.description,

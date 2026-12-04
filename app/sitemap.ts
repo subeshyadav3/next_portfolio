@@ -1,9 +1,7 @@
 import { MetadataRoute } from "next";
 import {
   getAllPosts,
-  getArchiveYears,
   getCategories,
-  getTags,
 } from "@/lib/blog/posts";
 import { getCategorySlug } from "@/lib/blog/categories";
 import { SITE_URL } from "@/lib/site-config";
@@ -13,12 +11,18 @@ import {
   findCatalogSubject,
   getSubjectPrimaryPath,
 } from "@/lib/ioe/data";
+import { hasQuestionBankForSubject } from "@/lib/ioe/server-helpers";
+
+const REDIRECTING_CATEGORY_SLUGS = new Set([
+  "see",
+  "ble",
+  "class-10-see",
+  "class-8-ble",
+]);
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const posts = await getAllPosts();
   const categories = await getCategories();
-  const tags = await getTags();
-  const years = await getArchiveYears();
 
   const latestUpdate = posts.reduce(
     (max, p) => Math.max(max, new Date(p.updated).getTime()),
@@ -40,7 +44,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   }));
 
   const categoryUrls = categories
-    .filter((category) => category.count > 0)
+    .filter((category) => category.count > 0 && !REDIRECTING_CATEGORY_SLUGS.has(category.slug))
     .map((category) => ({
       url: `${SITE_URL}/blog/category/${category.slug}`,
       lastModified: categoryLastModified.has(category.slug)
@@ -48,15 +52,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
         : blogLastModified,
       changeFrequency: "weekly" as const,
       priority: 0.6,
-    }));
-
-  const tagUrls = tags
-    .filter((tag) => tag.count >= 3)
-    .map((tag) => ({
-      url: `${SITE_URL}/blog/tag/${tag.slug}`,
-      lastModified: blogLastModified,
-      changeFrequency: "weekly" as const,
-      priority: 0.5,
     }));
 
   let ioeUrls: MetadataRoute.Sitemap = [];
@@ -94,20 +89,16 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       priority: 0.8,
     }));
 
-    // 3. Direct Semester Hub views
-    const semesterUrls = programs.flatMap((program) =>
-      Object.keys(program.semesters).map((semester) => ({
-        url: `${SITE_URL}/ioe/${program.slug}/semester/${semester}`,
-        changeFrequency: "weekly" as const,
-        priority: 0.7,
-      }))
-    );
-
-    // 4. Individual subject pages with cataloged past-paper PDFs
+    // 3. Individual subject pages with interactive PYQ question banks
+    // (Semester directory pages and PDF-only stubs are omitted and marked noindex,follow.)
     const subjectPaths = programs.flatMap((program) =>
-      Object.entries(program.semesters).flatMap(([semester, subjects]) =>
+      Object.entries(program.semesters).flatMap(([, subjects]) =>
         subjects
-          .filter((subject) => Boolean(findCatalogSubject(subject.title)))
+          .filter(
+            (subject) =>
+              Boolean(findCatalogSubject(subject.title)) &&
+              hasQuestionBankForSubject(subject.title)
+          )
           .map((subject) => getSubjectPrimaryPath(subject.title))
       )
     );
@@ -117,7 +108,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       priority: 0.8,
     }));
 
-    ioeUrls = [...coreUrls, ...programUrls, ...semesterUrls, ...subjectUrls];
+    ioeUrls = [...coreUrls, ...programUrls, ...subjectUrls];
   }
 
   return [
@@ -137,14 +128,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       changeFrequency: "yearly" as const,
       priority: page === "about" || page === "contact" ? 0.4 : 0.2,
     })),
-    ...years.map((y) => ({
-      url: `${SITE_URL}/blog/archive/${y.year}`,
-      changeFrequency: "monthly" as const,
-      priority: 0.4,
-    })),
     ...postUrls,
     ...categoryUrls,
-    ...tagUrls,
     ...ioeUrls,
   ];
 }

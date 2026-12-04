@@ -39,6 +39,7 @@ export async function generateMetadata({ params }: PageProps) {
     title: `${program.name} Semester ${semester} Past Question Papers & Syllabus — IOE PYQs`,
     description: `Download IOE past question papers (PDF), curriculum syllabus, and exam pattern for ${program.fullName} (${program.code}) Semester ${semester}.`,
     path: `/ioe/${program.slug}/semester/${semester}`,
+    noIndex: true,
     keywords: [
       `IOE ${program.code} semester ${semester} past papers`,
       `${program.name} semester ${semester} PYQ`,

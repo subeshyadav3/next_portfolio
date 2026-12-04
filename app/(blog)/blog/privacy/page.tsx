@@ -12,7 +12,7 @@ export const metadata: Metadata = {
 };
 
 export default function PrivacyPolicy() {
-  const lastUpdated = "August 16, 2026";
+  const lastUpdated = "December 4, 2026";
 
   return (
     <article className="prose prose-lg max-w-3xl mx-auto px-4 py-12 blog-section">
@@ -209,7 +209,7 @@ export default function PrivacyPolicy() {
             ["Google Analytics", "Traffic analytics", "https://policies.google.com/privacy"],
             ["Google AdSense", "Advertising", "https://policies.google.com/technologies/ads"],
             ["Cloudinary", "Image hosting", "https://cloudinary.com/privacy"],
-            ["Vercel", "Website hosting", "https://vercel.com/privacy"],
+            ["Cloudflare", "Website hosting & CDN", "https://www.cloudflare.com/privacypolicy/"],
           ].map(([name, role, url]) => (
             <li key={name}>
               <strong>{name}</strong> ({role}) —{" "}
@@ -340,10 +340,11 @@ export default function PrivacyPolicy() {
           10. International Data Transfers
         </h2>
         <p className="text-[var(--blog-text-secondary)] leading-relaxed">
-          This site is hosted in the United States (Vercel). If you are visiting
+          This site is hosted on Cloudflare&apos;s global edge network. If you are visiting
           from the EU or elsewhere, your data may be transferred to and processed
-          in the US. Third-party services I use employ Standard Contractual Clauses
-          or equivalent safeguards for cross-border transfers.
+          in the United States or other jurisdictions where Cloudflare and its
+          subprocessors operate. Third-party services I use employ Standard
+          Contractual Clauses or equivalent safeguards for cross-border transfers.
         </p>
       </section>
 

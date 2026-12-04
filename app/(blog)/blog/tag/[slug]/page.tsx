@@ -1,10 +1,11 @@
+import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import { getTags, getPostsByTag } from "@/lib/blog/posts";
 import { generateTagMetadata } from "@/lib/blog/seo";
 import { SITE_URL } from "@/lib/site-config";
 import { generateBreadcrumbSchema } from "@/lib/blog/schema";
-import { BlogCard } from "@/components/blog/BlogCard";
+import { BlogPagination } from "@/components/blog/BlogPagination";
 import { Breadcrumb } from "@/components/blog/Breadcrumb";
 
 export const revalidate = 86400; // 24 hours
@@ -13,27 +14,24 @@ const POSTS_PER_PAGE = 10;
 
 interface PageProps {
   params: Promise<{ slug: string }>;
-  searchParams?: Promise<{ page?: string }>;
 }
 
 export async function generateStaticParams() {
-  return (await getTags()).map((tag) => ({ slug: tag.slug }));
+  return (await getTags())
+    .filter((tag) => tag.count > 0)
+    .map((tag) => ({ slug: tag.slug }));
 }
 
-export async function generateMetadata({ params, searchParams }: PageProps) {
+export async function generateMetadata({ params }: PageProps) {
   const { slug } = await params;
   const tags = await getTags();
   const tag = tags.find((t) => t.slug === slug);
   if (!tag) return {};
-  const metadata = generateTagMetadata(tag);
-  const page = Number((await searchParams)?.page ?? "1");
-  return page > 1 ? { ...metadata, robots: { index: false, follow: true } } : metadata;
+  return generateTagMetadata(tag);
 }
 
-export default async function TagPage({ params, searchParams }: PageProps) {
+export default async function TagPage({ params }: PageProps) {
   const { slug } = await params;
-  const sp = await searchParams;
-  const currentPage = Math.max(1, parseInt(sp?.page || "1", 10) || 1);
   const tags = await getTags();
   const tag = tags.find((t) => t.slug === slug);
 
@@ -43,16 +41,6 @@ export default async function TagPage({ params, searchParams }: PageProps) {
 
   const allPosts = await getPostsByTag(tag.name);
   const totalPosts = allPosts.length;
-  const totalPages = Math.max(1, Math.ceil(totalPosts / POSTS_PER_PAGE));
-  const paginatedPosts = allPosts.slice(
-    (currentPage - 1) * POSTS_PER_PAGE,
-    currentPage * POSTS_PER_PAGE
-  );
-
-  function pageHref(page: number): string {
-    const base = `/blog/tag/${tag.slug}`;
-    return page <= 1 ? base : `${base}?page=${page}`;
-  }
 
   const breadcrumbSchema = generateBreadcrumbSchema([
     { name: "Blog", url: `${SITE_URL}/blog` },
@@ -87,61 +75,21 @@ export default async function TagPage({ params, searchParams }: PageProps) {
       </section>
 
       <section className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
-        {paginatedPosts.length > 0 ? (
-          <>
-            <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-              {paginatedPosts.map((post) => (
-                <BlogCard key={post.slug} post={post} />
-              ))}
-            </div>
-
-            {totalPages > 1 && (
-              <nav className="mt-12 flex items-center justify-center gap-2" aria-label="Pagination">
-                <Link
-                  href={pageHref(currentPage - 1)}
-                  className={`rounded-lg border px-4 py-2 text-sm font-medium transition-colors ${
-                    currentPage === 1
-                      ? "pointer-events-none border-[var(--blog-border)] text-[var(--blog-text-muted)] opacity-50"
-                      : "border-[var(--blog-border)] text-[var(--blog-text-secondary)] hover:border-[var(--blog-accent)] hover:text-[var(--blog-accent)]"
-                  }`}
-                >
-                  ← Previous
-                </Link>
-
-                <div className="hidden sm:flex items-center gap-1">
-                  {Array.from({ length: totalPages }, (_, i) => i + 1).map((page) => (
-                    <Link
-                      key={page}
-                      href={pageHref(page)}
-                      className={`min-w-[2.5rem] rounded-lg px-3 py-2 text-sm font-medium text-center transition-colors ${
-                        page === currentPage
-                          ? "bg-[var(--blog-accent)] text-white"
-                          : "text-[var(--blog-text-secondary)] hover:bg-[var(--blog-surface)]"
-                      }`}
-                      aria-current={page === currentPage ? "page" : undefined}
-                    >
-                      {page}
-                    </Link>
-                  ))}
-                </div>
-
-                <span className="sm:hidden text-sm text-[var(--blog-text-muted)]">
-                  {currentPage} / {totalPages}
-                </span>
-
-                <Link
-                  href={pageHref(currentPage + 1)}
-                  className={`rounded-lg border px-4 py-2 text-sm font-medium transition-colors ${
-                    currentPage === totalPages
-                      ? "pointer-events-none border-[var(--blog-border)] text-[var(--blog-text-muted)] opacity-50"
-                      : "border-[var(--blog-border)] text-[var(--blog-text-secondary)] hover:border-[var(--blog-accent)] hover:text-[var(--blog-accent)]"
-                  }`}
-                >
-                  Next →
-                </Link>
-              </nav>
-            )}
-          </>
+        {allPosts.length > 0 ? (
+          <Suspense
+            fallback={
+              <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+                {[...Array(6)].map((_, i) => (
+                  <div
+                    key={i}
+                    className="h-72 animate-pulse rounded-2xl bg-[var(--blog-surface)] border border-[var(--blog-border)]"
+                  />
+                ))}
+              </div>
+            }
+          >
+            <BlogPagination posts={allPosts} postsPerPage={POSTS_PER_PAGE} />
+          </Suspense>
         ) : (
           <div className="rounded-xl border border-[var(--blog-border)] bg-[var(--blog-surface)] p-12 text-center">
             <p className="text-[var(--blog-text-secondary)]">

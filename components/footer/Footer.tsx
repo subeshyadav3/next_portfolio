@@ -77,17 +77,35 @@ $ ls socials/`}
           </a>
         </div>
 
-        {IOE_UI_VISIBLE && (
-          <div className="mb-6 footer-animate">
+        <div className="mb-6 flex flex-wrap items-center gap-x-5 gap-y-2 footer-animate">
+          <Link href="/blog" className="mono text-xs text-secondary hover:text-green transition-colors">
+            Blog
+          </Link>
+          {IOE_UI_VISIBLE && (
             <Link
               href="/ioe"
-              className="mono text-xs text-secondary hover:text-green transition-all duration-300 flex items-center gap-2 group"
+              className="mono text-xs text-secondary hover:text-green transition-colors inline-flex items-center gap-1 group"
             >
               IOE Question Papers
-              <ArrowUpRight size={10} className="opacity-0 -translate-x-2 group-hover:opacity-100 group-hover:translate-x-0 transition-all" />
+              <ArrowUpRight size={10} className="opacity-0 -translate-x-1 group-hover:opacity-100 group-hover:translate-x-0 transition-all" />
             </Link>
-          </div>
-        )}
+          )}
+          <Link href="/blog/about" className="mono text-xs text-secondary hover:text-green transition-colors">
+            About
+          </Link>
+          <Link href="/blog/contact" className="mono text-xs text-secondary hover:text-green transition-colors">
+            Contact
+          </Link>
+          <Link href="/blog/privacy" className="mono text-xs text-secondary hover:text-green transition-colors">
+            Privacy Policy
+          </Link>
+          <Link href="/blog/terms" className="mono text-xs text-secondary hover:text-green transition-colors">
+            Terms
+          </Link>
+          <Link href="/blog/disclaimer" className="mono text-xs text-secondary hover:text-green transition-colors">
+            Disclaimer
+          </Link>
+        </div>
 
         <div className="footer-animate flex items-center justify-between flex-wrap gap-4 pt-6" style={{ borderTop: "1px solid var(--border)" }}>
           <div className="flex items-center gap-4 flex-wrap">

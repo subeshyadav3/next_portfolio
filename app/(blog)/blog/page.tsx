@@ -23,20 +23,21 @@ export const revalidate = 86400; // 24 hours
 const POSTS_PER_PAGE = 10;
 
 const QUICK_TOPICS = [
-  { label: "Nepali Essays", href: "/blog/category/essays" },
-  { label: "Poems & Poetry", href: "/blog/category/poems" },
-  { label: "SEE / BLE Notes", href: "/blog/category/class-10" },
-  { label: "Shayari & Gajal", href: "/blog/category/shayari" },
+  { label: "Essays", href: "/blog/category/essays" },
+  { label: "Class 10 (SEE)", href: "/blog/category/class-10" },
+  { label: "Class 8 (BLE)", href: "/blog/category/class-8" },
+  { label: "Class 11 & 12", href: "/blog/category/class-11" },
   { label: "Stories", href: "/blog/category/stories" },
-  { label: "Book Reviews", href: "/blog/category/reviews" },
+  { label: "IOE Papers", href: "/ioe" },
 ];
 
 export default async function BlogHomePage() {
-  const [posts, featured, categories] = await Promise.all([
+  const [posts, featured, rawCategories] = await Promise.all([
     getAllPosts(),
     getFeaturedPost(),
     getCategories(),
   ]);
+  const categories = rawCategories.filter((c) => c.count > 0);
 
   // Build an in-memory category → posts map so we don't query per category.
   const postsByCategory = new Map<string, NormalizedPostSummary[]>();

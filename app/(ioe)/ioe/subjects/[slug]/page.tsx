@@ -12,6 +12,7 @@ import {
   normalizeSubjectName,
 } from "@/lib/ioe/data";
 import { getSubjectQuestions } from "@/lib/ioe/questions-server";
+import { hasQuestionBankForSubject } from "@/lib/ioe/server-helpers";
 import { SubjectStudyHub } from "@/components/ioe/SubjectStudyHub";
 import { buildIoeMetadata, breadcrumbLd, jsonLd, learningResourceLd } from "@/lib/ioe/seo";
 import { BookOpen, Calendar, ChevronRight, Download, FileText, Flame } from "lucide-react";
@@ -31,10 +32,12 @@ export async function generateMetadata({ params }: PageProps) {
   const { slug } = await params;
   const subject = getCatalogs().find((s) => getSubjectSlugFromName(s.name) === slug);
   if (!subject) return {};
+  const hasBank = hasQuestionBankForSubject(subject.name);
   return buildIoeMetadata({
     title: `${subject.name} IOE PYQ Past Year Questions & Official Syllabus`,
     description: `Browse ${subject.name} IOE past year question papers (PYQ PDF) and available curriculum syllabus units for TU engineering students.`,
     path: `/ioe/subjects/${slug}`,
+    noIndex: !hasBank,
     keywords: [
       `${subject.name} IOE PYQ`,
       `${subject.name} past year question`,

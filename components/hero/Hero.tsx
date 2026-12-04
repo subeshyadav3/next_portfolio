@@ -1,5 +1,6 @@
+import Link from "next/link";
 import Image from "next/image";
-import { Github, Linkedin, Mail, ChevronDown, FileText, ArrowRight } from "lucide-react";
+import { Github, Linkedin, Mail, ChevronDown, FileText, ArrowRight, BookOpen, GraduationCap } from "lucide-react";
 import { SiReact, SiNextdotjs, SiNodedotjs, SiTypescript, SiMongodb } from "react-icons/si";
 
 const techTags = [
@@ -68,7 +69,15 @@ export default function Hero() {
           <span className="text-primary font-medium">React</span>,{" "}
           <span className="text-primary font-medium">Next.js</span> and{" "}
           <span className="text-primary font-medium">Node.js</span>. Computer engineering
-          student at Pulchowk Campus, writing about code and building tools for students.
+          student at Pulchowk Campus running open{" "}
+          <Link href="/blog" className="text-primary font-medium hover:text-green underline-offset-4 hover:underline">
+            study notes
+          </Link>{" "}
+          and the{" "}
+          <Link href="/ioe" className="text-primary font-medium hover:text-green underline-offset-4 hover:underline">
+            IOE PYQ &amp; syllabus archive
+          </Link>
+          .
         </p>
 
         <ul
@@ -129,6 +138,20 @@ export default function Hero() {
             <FileText size={14} />
             Resume
           </a>
+          <Link
+            href="/blog"
+            className="mono text-xs uppercase tracking-widest px-5 py-3 inline-flex items-center gap-2 text-muted hover:text-green transition-colors duration-300"
+          >
+            <BookOpen size={14} />
+            Study Blog
+          </Link>
+          <Link
+            href="/ioe"
+            className="mono text-xs uppercase tracking-widest px-5 py-3 inline-flex items-center gap-2 text-muted hover:text-green transition-colors duration-300"
+          >
+            <GraduationCap size={14} />
+            IOE Papers
+          </Link>
         </div>
 
         <div
