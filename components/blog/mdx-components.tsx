@@ -61,10 +61,10 @@ export function mdxComponents(category: string) {
     img: (props: { src?: string; alt?: string; title?: string }) => (
       <CaptionedImage {...props} />
     ),
-    h2: (props: { children?: React.ReactNode }) => (
+    h2: (props: { id?: string; children?: React.ReactNode }) => (
       <SectionHeading level={2} {...props} />
     ),
-    h3: (props: { children?: React.ReactNode }) => (
+    h3: (props: { id?: string; children?: React.ReactNode }) => (
       <SectionHeading level={3} {...props} />
     ),
     pre: (props: { children?: React.ReactNode; className?: string }) => (

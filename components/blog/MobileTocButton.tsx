@@ -131,12 +131,12 @@ export function MobileTocButton({ items, accentColor }: MobileTocButtonProps) {
             {/* TOC items */}
             <nav aria-label="Table of contents" className="p-5">
               <ul className="space-y-1">
-                {sections.map((section) => {
+                {sections.map((section, sIdx) => {
                   const hasChildren = section.children.length > 0;
                   const isActive = activeId === section.id;
 
                   return (
-                    <li key={section.id} data-toc-id={section.id}>
+                    <li key={`${section.id}-${sIdx}`} data-toc-id={section.id}>
                       <a
                         href={`#${section.id}`}
                         onClick={() => setOpen(false)}
@@ -158,10 +158,10 @@ export function MobileTocButton({ items, accentColor }: MobileTocButtonProps) {
 
                       {hasChildren && (
                         <ul className="ml-5 mt-0.5 space-y-0.5 border-l border-[var(--blog-border)] pl-3">
-                          {section.children.map((child) => {
+                          {section.children.map((child, cIdx) => {
                             const ca = activeId === child.id;
                             return (
-                              <li key={child.id}>
+                              <li key={`${child.id}-${cIdx}`}>
                                 <a
                                   href={`#${child.id}`}
                                   onClick={() => setOpen(false)}

@@ -2,17 +2,18 @@ import { slugifyHeading } from "@/lib/blog/mdx";
 
 interface SectionHeadingProps {
   level: 2 | 3;
+  id?: string;
   children?: React.ReactNode;
 }
 
-export function SectionHeading({ level, children }: SectionHeadingProps) {
+export function SectionHeading({ level, id, children }: SectionHeadingProps) {
   const text = extractText(children);
-  const id = slugifyHeading(text);
+  const resolvedId = id || slugifyHeading(text);
   const Tag = `h${level}` as "h2" | "h3";
 
   return (
     <Tag
-      id={id}
+      id={resolvedId}
       className="section-heading group scroll-mt-24"
       style={{
         marginTop: "var(--prose-section-gap)",
@@ -22,7 +23,7 @@ export function SectionHeading({ level, children }: SectionHeadingProps) {
     >
       {children}
       <a
-        href={`#${id}`}
+        href={`#${resolvedId}`}
         className="anchor-link ml-2 text-[var(--blog-text-muted)] no-underline opacity-0 group-hover:opacity-100 transition-opacity"
         aria-label={`Link to ${text}`}
       >
@@ -40,7 +41,9 @@ function extractText(node: React.ReactNode): string {
     return node.map(extractText).join("");
   }
   if (node && typeof node === "object" && "props" in node) {
-    return extractText((node as { props?: { children?: React.ReactNode } }).props?.children);
+    return extractText((node as { props?: { children?: ReactNodePlaceholder } }).props?.children);
   }
   return "";
 }
+
+type ReactNodePlaceholder = React.ReactNode;

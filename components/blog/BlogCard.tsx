@@ -3,7 +3,7 @@ import Image from "next/image";
 import type { NormalizedPostSummary } from "@/lib/content";
 import { formatDate } from "@/lib/blog/utils";
 import { getCategorySlug, getCategoryLabel, getCategoryAccent } from "@/lib/blog/categories";
-import { Clock } from "lucide-react";
+import { ArrowRight, Clock } from "lucide-react";
 
 interface BlogCardProps {
   post: NormalizedPostSummary;
@@ -17,12 +17,12 @@ export function BlogCard({ post, priority = false }: BlogCardProps) {
   const categoryAccent = getCategoryAccent(categorySlug);
 
   return (
-    <article className="group flex flex-col overflow-hidden rounded-2xl border border-[var(--blog-border)] bg-[var(--blog-surface)] shadow-xs transition-all duration-300 hover:-translate-y-1 hover:border-[var(--blog-accent)]/40 hover:shadow-lg">
-      <Link
-        href={`/blog/${post.slug}`}
-        className="relative aspect-[16/10] overflow-hidden bg-[var(--blog-surface2)] block"
-      >
-        {post.image ? (
+    <article className="group flex flex-col overflow-hidden rounded-2xl border border-[var(--blog-border)] bg-[var(--blog-surface)] shadow-xs transition-all duration-200 hover:-translate-y-0.5 hover:border-[var(--blog-accent)]/40 hover:shadow-md">
+      {post.image ? (
+        <Link
+          href={`/blog/${post.slug}`}
+          className="relative aspect-[16/9] overflow-hidden bg-[var(--blog-surface2)] block"
+        >
           <Image
             src={post.image}
             alt={post.title}
@@ -31,14 +31,14 @@ export function BlogCard({ post, priority = false }: BlogCardProps) {
             className="object-cover transition-transform duration-500 group-hover:scale-105"
             sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
           />
-        ) : (
-          <div className="flex h-full w-full items-center justify-center bg-gradient-to-br from-stone-100 to-stone-200 dark:from-stone-900 dark:to-stone-800 text-stone-400">
-            <span className="text-sm font-semibold tracking-wider uppercase opacity-60">
-              {categoryLabel}
-            </span>
-          </div>
-        )}
-      </Link>
+        </Link>
+      ) : (
+        <div
+          className="h-1.5 w-full"
+          style={{ backgroundColor: categoryAccent }}
+          aria-hidden="true"
+        />
+      )}
 
       <div className="flex flex-1 flex-col p-5 sm:p-6">
         <div className="flex items-center justify-between gap-2">
@@ -52,28 +52,31 @@ export function BlogCard({ post, priority = false }: BlogCardProps) {
           >
             {categoryLabel}
           </Link>
-          <div className="flex items-center gap-1 text-[11px] font-medium text-[var(--blog-text-muted)]">
-            <Clock className="h-3 w-3" />
-            <span>{post.readingTime} min</span>
-          </div>
+          {post.readingTime > 0 && (
+            <div className="flex items-center gap-1 text-[11px] font-medium text-[var(--blog-text-muted)]">
+              <Clock className="h-3 w-3" />
+              <span>{post.readingTime} min</span>
+            </div>
+          )}
         </div>
 
         <h3 className="mt-3.5 text-base sm:text-lg font-bold leading-snug text-[var(--blog-text)] transition-colors group-hover:text-[var(--blog-accent)] line-clamp-2">
           <Link href={`/blog/${post.slug}`}>{post.title}</Link>
         </h3>
 
-        <p className="mt-2 flex-1 text-xs sm:text-sm leading-relaxed text-[var(--blog-text-secondary)] line-clamp-3">
+        <p className="mt-2.5 flex-1 text-xs sm:text-sm leading-relaxed text-[var(--blog-text-secondary)] line-clamp-3">
           {post.description}
         </p>
 
         <div className="mt-5 flex items-center justify-between border-t border-[var(--blog-border)] pt-3.5 text-xs text-[var(--blog-text-muted)]">
-          <Link
-            href={`/blog/author/${post.authorSlug}`}
-            className="font-medium hover:text-[var(--blog-accent)] transition-colors"
-          >
-            {post.author}
-          </Link>
           <time dateTime={post.published}>{formatDate(post.published)}</time>
+          <Link
+            href={`/blog/${post.slug}`}
+            className="inline-flex items-center gap-1 font-semibold text-[var(--blog-text-secondary)] group-hover:text-[var(--blog-accent)] transition-colors"
+          >
+            Read guide
+            <ArrowRight className="h-3 w-3 transition-transform group-hover:translate-x-0.5" />
+          </Link>
         </div>
       </div>
     </article>

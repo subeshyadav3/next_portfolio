@@ -136,7 +136,7 @@ export default async function BlogPostPage({ params }: PageProps) {
         lang={post.language}
         className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8"
       >
-        <div className="mx-auto max-w-4xl">
+        <div className="mx-auto max-w-6xl">
           <Breadcrumb
             items={[
               { label: "Blog", href: "/blog" },
@@ -150,66 +150,78 @@ export default async function BlogPostPage({ params }: PageProps) {
         </div>
 
         {/* ── Article Header ── */}
-        <header className="mx-auto max-w-4xl pt-8 pb-10 text-center">
-          <Link
-            href={`/blog/category/${categorySlugValue}`}
-            className="inline-flex items-center rounded-full px-3.5 py-1 text-xs font-semibold tracking-wide transition-opacity hover:opacity-85"
-            style={{
-              backgroundColor: `color-mix(in srgb, ${categoryAccent} 15%, transparent)`,
-              color: categoryAccent,
-            }}
-          >
-            {categoryLabel}
-          </Link>
-
-          <EducationalBadges post={post} />
-
-          <h1 className="mt-5 text-3xl font-extrabold tracking-tight text-[var(--blog-text)] sm:text-4xl lg:text-5xl lg:leading-[1.15]">
-            {post.title}
-          </h1>
-
-          <p className="mx-auto mt-4 max-w-2xl text-base leading-relaxed text-[var(--blog-text-secondary)] sm:text-lg">
-            {post.description}
-          </p>
-
-          {/* Author & Editorial Metadata Pill */}
-          <div className="mt-7 inline-flex flex-wrap items-center justify-center gap-3 rounded-2xl border border-[var(--blog-border)] bg-[var(--blog-surface)] px-4 py-2.5 text-xs text-[var(--blog-text-secondary)] shadow-2xs">
+        <header className="mx-auto max-w-6xl pt-6 pb-8 mb-8 border-b border-[var(--blog-border)]">
+          <div className="max-w-3xl">
             <Link
-              href={`/blog/author/${post.authorSlug}`}
-              className="flex items-center gap-2 font-semibold text-[var(--blog-text)] hover:text-[var(--blog-accent)] transition-colors"
+              href={`/blog/category/${categorySlugValue}`}
+              className="inline-flex items-center rounded-full px-3.5 py-1 text-xs font-semibold tracking-wide transition-opacity hover:opacity-85"
+              style={{
+                backgroundColor: `color-mix(in srgb, ${categoryAccent} 15%, transparent)`,
+                color: categoryAccent,
+              }}
             >
-              <span className="flex h-6 w-6 items-center justify-center rounded-full bg-[var(--blog-accent)]/15 font-bold text-[var(--blog-accent)] text-[11px]">
-                {post.author.charAt(0).toUpperCase()}
-              </span>
-              <span>{post.author}</span>
+              {categoryLabel}
             </Link>
-            <span className="text-[var(--blog-text-faint)]">·</span>
-            <div className="flex items-center gap-1.5 text-[var(--blog-text-muted)]">
-              <Calendar className="h-3.5 w-3.5" />
-              <time dateTime={post.published}>
-                {formatDate(post.published)}
-              </time>
-            </div>
-            {post.updated !== post.published && (
-              <>
-                <span className="text-[var(--blog-text-faint)]">·</span>
-                <span className="rounded-md bg-[var(--blog-bg)] px-2 py-0.5 text-[11px] text-[var(--blog-text-muted)]">
-                  Updated {formatDate(post.updated)}
-                </span>
-              </>
-            )}
-            <span className="text-[var(--blog-text-faint)]">·</span>
-            <div className="flex items-center gap-1.5 text-[var(--blog-text-muted)]">
-              <Clock className="h-3.5 w-3.5" />
-              <span>{post.readingTime} min read</span>
+
+            <EducationalBadges post={post} />
+
+            <h1 className="mt-4 text-3xl font-extrabold tracking-tight text-[var(--blog-text)] sm:text-4xl lg:text-[2.75rem] lg:leading-[1.15]">
+              {post.title}
+            </h1>
+
+            <p className="mt-4 text-base leading-relaxed text-[var(--blog-text-secondary)] sm:text-lg">
+              {post.description}
+            </p>
+
+            {/* Author & Editorial Metadata Pill */}
+            <div className="mt-6 inline-flex flex-wrap items-center gap-3 rounded-2xl border border-[var(--blog-border)] bg-[var(--blog-surface)] px-4 py-2 text-xs text-[var(--blog-text-secondary)] shadow-2xs">
+              <Link
+                href={`/blog/author/${post.authorSlug}`}
+                className="flex items-center gap-2 font-semibold text-[var(--blog-text)] hover:text-[var(--blog-accent)] transition-colors"
+              >
+                {post.authorSlug === "subesh-yadav" ? (
+                  <Image
+                    src="/profile.jpg"
+                    alt={post.author}
+                    width={24}
+                    height={24}
+                    className="h-6 w-6 rounded-full object-cover"
+                  />
+                ) : (
+                  <span className="flex h-6 w-6 items-center justify-center rounded-full bg-[var(--blog-accent)]/15 font-bold text-[var(--blog-accent)] text-[11px]">
+                    {post.author.charAt(0).toUpperCase()}
+                  </span>
+                )}
+                <span>{post.author}</span>
+              </Link>
+              <span className="text-[var(--blog-text-faint)]">·</span>
+              <div className="flex items-center gap-1.5 text-[var(--blog-text-muted)]">
+                <Calendar className="h-3.5 w-3.5" />
+                <time dateTime={post.published}>
+                  {formatDate(post.published)}
+                </time>
+              </div>
+              {post.updated !== post.published && (
+                <>
+                  <span className="text-[var(--blog-text-faint)]">·</span>
+                  <span className="rounded-md bg-[var(--blog-bg)] px-2 py-0.5 text-[11px] text-[var(--blog-text-muted)]">
+                    Updated {formatDate(post.updated)}
+                  </span>
+                </>
+              )}
+              <span className="text-[var(--blog-text-faint)]">·</span>
+              <div className="flex items-center gap-1.5 text-[var(--blog-text-muted)]">
+                <Clock className="h-3.5 w-3.5" />
+                <span>{post.readingTime} min read</span>
+              </div>
             </div>
           </div>
         </header>
 
         {/* ── Featured Cover Image ── */}
         {post.image && (
-          <div className="mx-auto max-w-4xl mb-12">
-            <div className="relative aspect-[16/9] overflow-hidden rounded-3xl border border-[var(--blog-border)] bg-[var(--blog-surface2)] shadow-sm">
+          <div className="mx-auto max-w-6xl mb-10">
+            <div className="relative aspect-[16/9] max-w-4xl overflow-hidden rounded-2xl border border-[var(--blog-border)] bg-[var(--blog-surface2)] shadow-sm">
               <Image
                 src={post.image}
                 alt={post.title}
@@ -227,6 +239,13 @@ export default async function BlogPostPage({ params }: PageProps) {
           <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_280px] gap-12 items-start">
             {/* Reading Column */}
             <div className="min-w-0 max-w-[72ch] mx-auto lg:mx-0 w-full">
+              {toc.length > 0 && (
+                <TableOfContents
+                  items={toc}
+                  accentColor={categoryAccent}
+                  variant="inline"
+                />
+              )}
               <div className="blog-prose blog-devanagari max-w-none">
                 {content}
               </div>

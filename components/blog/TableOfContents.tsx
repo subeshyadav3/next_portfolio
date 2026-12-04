@@ -2,11 +2,13 @@
 
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
+import { ListTree } from "lucide-react";
 import { TocItem } from "@/lib/blog/types";
 
 interface TableOfContentsProps {
   items: TocItem[];
   accentColor?: string;
+  variant?: "sidebar" | "inline";
 }
 
 interface TocSection {
@@ -15,9 +17,13 @@ interface TocSection {
   children: TocItem[];
 }
 
-export function TableOfContents({ items, accentColor }: TableOfContentsProps) {
-  const [activeId, setActiveId]   = useState<string>("");
-  const [expanded, setExpanded]   = useState<Record<string, boolean>>({});
+export function TableOfContents({
+  items,
+  accentColor,
+  variant = "sidebar",
+}: TableOfContentsProps) {
+  const [activeId, setActiveId] = useState<string>(items[0]?.id ?? "");
+  const [expanded, setExpanded] = useState<Record<string, boolean>>({});
 
   const sections = useMemo<TocSection[]>(() => {
     const result: TocSection[] = [];
@@ -45,7 +51,7 @@ export function TableOfContents({ items, accentColor }: TableOfContentsProps) {
           .sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top);
         if (visible.length > 0) setActiveId(visible[0].target.id);
       },
-      { rootMargin: "-20% 0px -60% 0px", threshold: 0 }
+      { rootMargin: "-15% 0px -65% 0px", threshold: 0 }
     );
     items.forEach((item) => {
       const el = document.getElementById(item.id);
@@ -59,24 +65,35 @@ export function TableOfContents({ items, accentColor }: TableOfContentsProps) {
   const accent = accentColor || "var(--blog-accent)";
   const toggle = (id: string) => setExpanded((p) => ({ ...p, [id]: !p[id] }));
 
-  const tocContent = (
-    <ul className="space-y-0.5">
-      {sections.map((section) => {
-        const isExpanded = !!expanded[section.id];
+  // Auto-expand whichever section contains the active heading.
+  const activeSectionId =
+    sections.find(
+      (s) => s.id === activeId || s.children.some((c) => c.id === activeId)
+    )?.id ?? null;
+
+  const tocList = (
+    <ul className="space-y-1">
+      {sections.map((section, sIdx) => {
+        const isSectionActive =
+          activeId === section.id ||
+          section.children.some((c) => c.id === activeId);
+        const isExpanded =
+          expanded[section.id] !== undefined
+            ? expanded[section.id]
+            : activeSectionId === section.id || sections.length <= 6;
         const hasChildren = section.children.length > 0;
-        const isActive = activeId === section.id;
 
         return (
-          <li key={section.id}>
+          <li key={`${section.id}-${sIdx}`}>
             <div className="flex items-start gap-1">
               <Link
                 href={`#${section.id}`}
-                className={`flex-1 block text-sm leading-snug border-l-2 pl-3 py-1 rounded-r-sm transition-all ${
-                  isActive
+                className={`flex-1 block text-[13px] leading-snug border-l-2 pl-3 py-1.5 rounded-r-md transition-all ${
+                  isSectionActive
                     ? "border-current font-semibold bg-[var(--blog-accent)]/8"
                     : "border-transparent text-[var(--blog-text-secondary)] hover:text-[var(--blog-text)] hover:border-[var(--blog-border)]"
                 }`}
-                style={isActive ? { color: accent } : undefined}
+                style={isSectionActive ? { color: accent } : undefined}
               >
                 {section.text}
               </Link>
@@ -87,7 +104,7 @@ export function TableOfContents({ items, accentColor }: TableOfContentsProps) {
                   onClick={() => toggle(section.id)}
                   aria-expanded={isExpanded}
                   aria-label={`${isExpanded ? "Hide" : "Show"} ${section.children.length} subheadings`}
-                  className="shrink-0 rounded p-1 text-[var(--blog-text-muted)] hover:bg-[var(--blog-surface)] hover:text-[var(--blog-text)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--blog-accent)] transition-colors"
+                  className="shrink-0 rounded p-1.5 text-[var(--blog-text-muted)] hover:bg-[var(--blog-bg)] hover:text-[var(--blog-text)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--blog-accent)] transition-colors"
                 >
                   <ChevronIcon className={isExpanded ? "rotate-180" : ""} />
                 </button>
@@ -95,14 +112,14 @@ export function TableOfContents({ items, accentColor }: TableOfContentsProps) {
             </div>
 
             {hasChildren && isExpanded && (
-              <ul className="mt-0.5 ml-3 space-y-0.5 border-l border-[var(--blog-border)] pl-3">
-                {section.children.map((child) => {
+              <ul className="mt-1 mb-1.5 ml-3 space-y-0.5 border-l border-[var(--blog-border)] pl-3">
+                {section.children.map((child, cIdx) => {
                   const ca = activeId === child.id;
                   return (
-                    <li key={child.id}>
+                    <li key={`${child.id}-${cIdx}`}>
                       <Link
                         href={`#${child.id}`}
-                        className={`block text-[0.8125rem] py-0.5 leading-snug transition-colors ${
+                        className={`block text-xs py-1 leading-snug transition-colors ${
                           ca
                             ? "font-semibold"
                             : "text-[var(--blog-text-muted)] hover:text-[var(--blog-text-secondary)]"
@@ -122,28 +139,39 @@ export function TableOfContents({ items, accentColor }: TableOfContentsProps) {
     </ul>
   );
 
-  return (
-    <>
-      {/* Mobile: collapsible */}
-      <details className="lg:hidden rounded-xl border border-[var(--blog-border)] bg-[var(--blog-surface)] p-5">
-        <summary className="cursor-pointer text-sm font-semibold uppercase tracking-wider text-[var(--blog-text)] select-none">
-          Table of Contents
+  if (variant === "inline") {
+    return (
+      <details className="lg:hidden mb-8 rounded-2xl border border-[var(--blog-border)] bg-[var(--blog-surface)] p-4 sm:p-5">
+        <summary className="flex cursor-pointer items-center justify-between text-xs font-semibold uppercase tracking-wider text-[var(--blog-text)] select-none list-none">
+          <span className="inline-flex items-center gap-2">
+            <ListTree className="h-4 w-4" style={{ color: accent }} />
+            In this guide ({sections.length} sections)
+          </span>
+          <ChevronIcon />
         </summary>
-        <nav className="mt-4" aria-label="Table of contents">
-          {tocContent}
+        <nav className="mt-4 border-t border-[var(--blog-border)] pt-3" aria-label="Table of contents">
+          {tocList}
         </nav>
       </details>
+    );
+  }
 
-      {/* Desktop: sticky inside parent grid column */}
-      <div className="hidden lg:block self-start sticky top-24 max-h-[calc(100vh-8rem)] overflow-y-auto rounded-xl border border-[var(--blog-border)] bg-[var(--blog-surface)] p-5" style={{ scrollbarWidth: "thin", scrollbarColor: "var(--blog-border) transparent" }}>
-        <h2 className="mb-4 text-sm font-semibold uppercase tracking-wider text-[var(--blog-text-muted)]">
-          Table of Contents
+  return (
+    <div
+      className="self-start sticky top-24 max-h-[calc(100vh-7.5rem)] overflow-y-auto rounded-2xl border border-[var(--blog-border)] bg-[var(--blog-surface)] p-5 shadow-2xs"
+      style={{ scrollbarWidth: "thin", scrollbarColor: "var(--blog-border) transparent" }}
+    >
+      <div className="mb-3.5 flex items-center justify-between gap-2 border-b border-[var(--blog-border)] pb-3">
+        <h2 className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[var(--blog-text-muted)]">
+          <ListTree className="h-3.5 w-3.5" style={{ color: accent }} />
+          On this page
         </h2>
-        <nav aria-label="Table of contents">
-          {tocContent}
-        </nav>
+        <span className="rounded-full bg-[var(--blog-bg)] px-2 py-0.5 text-[11px] font-medium text-[var(--blog-text-muted)]">
+          {sections.length}
+        </span>
       </div>
-    </>
+      <nav aria-label="Table of contents">{tocList}</nav>
+    </div>
   );
 }
 

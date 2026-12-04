@@ -32,11 +32,15 @@ const QUICK_TOPICS = [
 ];
 
 export default async function BlogHomePage() {
-  const [posts, featured, rawCategories] = await Promise.all([
+  const [rawPosts, rawFeatured, rawCategories] = await Promise.all([
     getAllPosts(),
     getFeaturedPost(),
     getCategories(),
   ]);
+  const indexablePosts = rawPosts.filter((p) => !p.noindex);
+  const posts = indexablePosts.length > 0 ? indexablePosts : rawPosts;
+  const featured =
+    rawFeatured && !rawFeatured.noindex ? rawFeatured : (posts[0] ?? null);
   const categories = rawCategories.filter((c) => c.count > 0);
 
   // Build an in-memory category → posts map so we don't query per category.

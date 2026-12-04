@@ -160,18 +160,6 @@ body {
 .blog-prose .poem-stanza,
 .blog-prose p.poem-line { text-align: center; }
 
-/* ── Drop cap ── */
-.blog-prose > p:first-of-type:not(.poem-line)::first-letter {
-  float: left;
-  color: var(--blog-accent);
-  margin-top: 0.1rem;
-  margin-right: 0.5rem;
-  margin-bottom: 0;
-  font-size: 3.4em;
-  font-weight: 700;
-  line-height: 0.8;
-}
-
 .blog-prose > p:first-of-type,
 .blog-prose .first-paragraph {
   font-size: calc(var(--prose-size) * 1.06);

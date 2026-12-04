@@ -12,7 +12,6 @@ import { mdxComponents } from "@/components/blog/mdx-components";
 import { TocItem } from "./types";
 import { slugifyText } from "./slugs";
 
-
 /* -------------------------------------------------------------------------- */
 /*  Compile MDX source → React tree                                           */
 /* -------------------------------------------------------------------------- */
@@ -24,7 +23,8 @@ export async function compilePostMdx(
   // Pre-process the source: legacy MDX/markdown mixes HTML and MDX.
   // MDX requires self-closing tags like <br />, but many existing posts
   // use HTML <br>. Normalize them so MDX can parse without choking.
-  let processed = normalizeLegacyHtml(source);
+  let processed = normalizeMarkdownHeadings(source);
+  processed = normalizeLegacyHtml(processed);
 
   // Strip "## Table of Contents" section — the <TableOfContents> React
   // component already renders this, so the MDX version creates visual
@@ -62,12 +62,12 @@ export async function compilePostMdx(
               rehypeExternalLinks,
               { target: "_blank", rel: ["noopener", "noreferrer", "nofollow"] },
             ],
-// NOTE: rehype-sanitize is intentionally omitted here.
-              // MDX content is authored/trusted (not user input), and sanitization
-              // strips HTML rendered by custom components (aside, dt, dd, footer,
-              // button, dl, etc.), causing entire content blocks to disappear.
-            ],
-          },
+            // NOTE: rehype-sanitize is intentionally omitted here.
+            // MDX content is authored/trusted (not user input), and sanitization
+            // strips HTML rendered by custom components (aside, dt, dd, footer,
+            // button, dl, etc.), causing entire content blocks to disappear.
+          ],
+        },
         parseFrontmatter: false,
         // next-mdx-remote defaults blockJS to true, which strips `{...}` JSX
         // prop expressions (e.g. <FAQ items={[...]} /> height={900}). Content is
@@ -80,7 +80,7 @@ export async function compilePostMdx(
 }
 
 /* -------------------------------------------------------------------------- */
-/*  Source normalization — handle legacy HTML in MDX                         */
+/*  Source normalization — handle legacy HTML in MDX                          */
 /* -------------------------------------------------------------------------- */
 
 /**
@@ -129,26 +129,73 @@ function normalizeLegacyHtml(src: string): string {
   out = out
     .replace(/^\s*\\\[\s*$/gm, "$$$$")
     .replace(/^\s*\\\]\s*$/gm, "$$$$");
-  // 3. Some posts have inline `</p>` issues or stray <font> tags. The
-  //    sanitizer handles <font> at the rehype layer.
   return out;
 }
 
 /* -------------------------------------------------------------------------- */
-/*  Strip "## Table of Contents" from MDX content                            */
+/*  Heading normalization & TOC extraction                                    */
 /* -------------------------------------------------------------------------- */
 
-/**
- * Removes a markdown "## Table of Contents" heading + its bullet-list of
- * links.  The <TableOfContents> React component already renders this, so
- * the MDX version is redundant and causes visual duplication below the
- * footer.
- */
+function normalizeMarkdownHeadings(src: string): string {
+  const lines = src.replace(/\r\n/g, "\n").split("\n");
+  let inFence = false;
+  let sawFirstContent = false;
+  const bodyLines: string[] = [];
+
+  for (const line of lines) {
+    if (/^\s*```/.test(line)) {
+      inFence = !inFence;
+      sawFirstContent = true;
+      bodyLines.push(line);
+      continue;
+    }
+    if (!inFence && !sawFirstContent) {
+      if (line.trim() === "") {
+        bodyLines.push(line);
+        continue;
+      }
+      sawFirstContent = true;
+      if (/^#\s+/.test(line)) {
+        continue;
+      }
+    }
+    bodyLines.push(line);
+  }
+
+  let hasBodyH1 = false;
+  inFence = false;
+  for (const line of bodyLines) {
+    if (/^\s*```/.test(line)) {
+      inFence = !inFence;
+      continue;
+    }
+    if (!inFence && /^#\s+/.test(line)) {
+      hasBodyH1 = true;
+      break;
+    }
+  }
+
+  if (!hasBodyH1) return bodyLines.join("\n");
+
+  inFence = false;
+  return bodyLines
+    .map((line) => {
+      if (/^\s*```/.test(line)) {
+        inFence = !inFence;
+        return line;
+      }
+      if (!inFence && /^#{1,3}\s+/.test(line)) {
+        return `#${line}`;
+      }
+      return line;
+    })
+    .join("\n");
+}
+
 function stripTocSection(src: string): string {
   // Strip ALL "## Table of Contents" blocks — matches the heading and every
   // subsequent line that contains a markdown link [...]/(...)/--- divider,
-  // until a blank-line or non-link line is encountered.  Global flag removes
-  // every occurrence (some posts have the TOC duplicated).
+  // until a blank-line or non-link line is encountered.
   return src.replace(
     /^##\s+Table\s+of\s+Contents\s*\n(?:.*?\[.*?\]\(.*?\).*\n?)*\n?/gm,
     ""
@@ -169,15 +216,30 @@ export function slugifyHeading(text: string): string {
 }
 
 export function extractTableOfContents(content: string): TocItem[] {
-  const headingRegex = /^(#{2,4})\s+(.+)$/gm;
+  const normalized = stripTocSection(normalizeMarkdownHeadings(content));
+  const lines = normalized.split("\n");
   const items: TocItem[] = [];
-  let match;
+  const seenIds = new Map<string, number>();
+  let inFence = false;
 
-  while ((match = headingRegex.exec(content)) !== null) {
+  for (const line of lines) {
+    if (/^\s*```/.test(line)) {
+      inFence = !inFence;
+      continue;
+    }
+    if (inFence) continue;
+
+    const match = /^(#{2,4})\s+(.+)$/.exec(line);
+    if (!match) continue;
+
     const level = match[1].length;
     const text = match[2].replace(/\*\*/g, "").replace(/__/g, "").trim();
     if (/^table of contents$/i.test(text)) continue;
-    const id = slugifyHeading(text);
+
+    const baseId = slugifyHeading(text);
+    const count = seenIds.get(baseId) ?? 0;
+    seenIds.set(baseId, count + 1);
+    const id = count === 0 ? baseId : `${baseId}-${count}`;
     items.push({ id, text, level });
   }
 
