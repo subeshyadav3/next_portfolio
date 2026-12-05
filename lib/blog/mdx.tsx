@@ -30,7 +30,10 @@ const MDX_PASSTHROUGH_NODES = [
   "mdxjsEsm",
 ];
 
-function evaluateStaticExpression(expr: Expression | null | undefined): unknown {
+function evaluateStaticExpression(
+  expr: Expression | null | undefined,
+  components: Record<string, unknown> = {}
+): unknown {
   if (!expr) return undefined;
 
   switch (expr.type) {
@@ -41,10 +44,29 @@ function evaluateStaticExpression(expr: Expression | null | undefined): unknown 
       if (expr.name === "undefined") return undefined;
       if (expr.name === "NaN") return Number.NaN;
       if (expr.name === "Infinity") return Number.POSITIVE_INFINITY;
+      if (Object.prototype.hasOwnProperty.call(components, expr.name)) {
+        return components[expr.name];
+      }
       return undefined;
 
+    case "MemberExpression": {
+      if (expr.object.type === "Super") return undefined;
+      const obj = evaluateStaticExpression(expr.object, components);
+      if (!obj || typeof obj !== "object") return undefined;
+      const key =
+        !expr.computed && expr.property.type === "Identifier"
+          ? expr.property.name
+          : expr.property.type !== "PrivateIdentifier"
+            ? String(evaluateStaticExpression(expr.property, components))
+            : undefined;
+      if (key !== undefined && Object.prototype.hasOwnProperty.call(obj, key)) {
+        return (obj as Record<string, unknown>)[key];
+      }
+      return undefined;
+    }
+
     case "UnaryExpression": {
-      const arg = evaluateStaticExpression(expr.argument);
+      const arg = evaluateStaticExpression(expr.argument, components);
       if (expr.operator === "-") return -Number(arg);
       if (expr.operator === "+") return +Number(arg);
       if (expr.operator === "!") return !arg;
@@ -56,8 +78,8 @@ function evaluateStaticExpression(expr: Expression | null | undefined): unknown 
 
     case "BinaryExpression": {
       if (expr.left.type === "PrivateIdentifier") return undefined;
-      const left = evaluateStaticExpression(expr.left);
-      const right = evaluateStaticExpression(expr.right);
+      const left = evaluateStaticExpression(expr.left, components);
+      const right = evaluateStaticExpression(expr.right, components);
       if (expr.operator === "+") {
         return typeof left === "string" || typeof right === "string"
           ? `${String(left ?? "")}${String(right ?? "")}`
@@ -78,7 +100,7 @@ function evaluateStaticExpression(expr: Expression | null | undefined): unknown 
         const chunk = quasi.value.cooked ?? quasi.value.raw;
         const val =
           idx < expr.expressions.length
-            ? String(evaluateStaticExpression(expr.expressions[idx]) ?? "")
+            ? String(evaluateStaticExpression(expr.expressions[idx], components) ?? "")
             : "";
         return acc + chunk + val;
       }, "");
@@ -89,10 +111,10 @@ function evaluateStaticExpression(expr: Expression | null | undefined): unknown 
         if (!item) {
           out.push(undefined);
         } else if (item.type === "SpreadElement") {
-          const spreadVal = evaluateStaticExpression(item.argument);
+          const spreadVal = evaluateStaticExpression(item.argument, components);
           if (Array.isArray(spreadVal)) out.push(...spreadVal);
         } else {
-          out.push(evaluateStaticExpression(item));
+          out.push(evaluateStaticExpression(item, components));
         }
       }
       return out;
@@ -102,7 +124,7 @@ function evaluateStaticExpression(expr: Expression | null | undefined): unknown 
       const obj: Record<string, unknown> = {};
       for (const prop of expr.properties) {
         if (prop.type === "SpreadElement") {
-          const spreadVal = evaluateStaticExpression(prop.argument);
+          const spreadVal = evaluateStaticExpression(prop.argument, components);
           if (spreadVal && typeof spreadVal === "object") {
             Object.assign(obj, spreadVal);
           }
@@ -114,10 +136,10 @@ function evaluateStaticExpression(expr: Expression | null | undefined): unknown 
         } else if (prop.key.type === "Literal") {
           key = String(prop.key.value);
         } else if (prop.computed) {
-          key = String(evaluateStaticExpression(prop.key));
+          key = String(evaluateStaticExpression(prop.key, components));
         }
         if (key !== undefined && prop.value.type !== "ObjectPattern" && prop.value.type !== "ArrayPattern" && prop.value.type !== "AssignmentPattern" && prop.value.type !== "RestElement") {
-          obj[key] = evaluateStaticExpression(prop.value);
+          obj[key] = evaluateStaticExpression(prop.value, components);
         }
       }
       return obj;
@@ -171,6 +193,7 @@ export async function compilePostMdx(
   // duplication below the footer.
   processed = stripTocSection(processed);
 
+  const components = mdxComponents(category);
   const mdast = mdxProcessor.parse(processed);
   const hast = await mdxProcessor.run(mdast);
 
@@ -180,9 +203,9 @@ export async function compilePostMdx(
     jsxs: jsxs as Jsx,
     development: false,
     ignoreInvalidStyle: true,
-    components: mdxComponents(category) as Partial<Components>,
+    components: components as Partial<Components>,
     createEvaluater: () => ({
-      evaluateExpression: evaluateStaticExpression,
+      evaluateExpression: (expr) => evaluateStaticExpression(expr, components),
       evaluateProgram: () => undefined,
     }),
   });
