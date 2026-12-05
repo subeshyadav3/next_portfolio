@@ -4,7 +4,15 @@ import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import ProjectCard from "./projectcard";
 import projectsData from "./projectsData";
-import { ExternalLink, Github, ChevronDown, ChevronUp, Terminal } from "lucide-react";
+import {
+  ExternalLink,
+  Github,
+  ChevronDown,
+  ChevronUp,
+  Terminal,
+  Lock,
+  ArrowRight,
+} from "lucide-react";
 import {
   prefersReducedMotion,
   registerScrollBatch,
@@ -51,9 +59,9 @@ export default function ProjectsPage() {
       mm.add("(min-width: 1024px)", () => {
         gsap.fromTo(
           ".featured-parallax",
-          { y: -12 },
+          { y: -10 },
           {
-            y: 12,
+            y: 10,
             ease: "none",
             scrollTrigger: {
               trigger: ".featured-project",
@@ -121,22 +129,25 @@ export default function ProjectsPage() {
           }}
         >
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-center">
-            {/* Image preview shown first on mobile for immediate visual clarity */}
+            {/* Screenshot preview shown first on mobile */}
             <div className="featured-media order-first lg:order-last lg:col-span-6 space-y-3">
               <div
                 className="overflow-hidden rounded-xl border border-white/10 bg-[#0b1017]"
-                style={{ aspectRatio: "16/10" }}
+                style={{ aspectRatio: "16/9" }}
               >
                 {activeFeaturedSrc && !featuredImgErr ? (
                   /* eslint-disable-next-line @next/next/no-img-element */
                   <img
                     src={activeFeaturedSrc}
-                    alt={`${featured.title} preview ${featuredImgIdx + 1}`}
-                    width={640}
-                    height={400}
+                    alt={`${featured.title} preview — ${
+                      featured.screenLabels?.[featuredImgIdx] ??
+                      featuredImgIdx + 1
+                    }`}
+                    width={800}
+                    height={450}
                     loading="lazy"
                     onError={() => setFeaturedImgErr(true)}
-                    className="featured-parallax w-full h-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
+                    className="featured-parallax w-full h-full object-cover object-top transition-transform duration-500 group-hover:scale-[1.02]"
                   />
                 ) : (
                   <div className="w-full h-full flex flex-col items-center justify-center p-6 text-center">
@@ -164,7 +175,7 @@ export default function ProjectsPage() {
                           : "border-white/10 text-muted hover:text-primary"
                       }`}
                     >
-                      Screen {i + 1}
+                      {featured.screenLabels?.[i] ?? `Screen ${i + 1}`}
                     </button>
                   ))}
                 </div>
@@ -172,12 +183,23 @@ export default function ProjectsPage() {
             </div>
 
             <div className="featured-content order-last lg:order-first lg:col-span-6">
-              <div className="inline-flex items-center gap-2 mono text-[10px] uppercase tracking-widest px-2.5 py-1 rounded bg-green/10 text-green border border-green/20 mb-3 sm:mb-4">
-                Featured Case Study
+              <div className="flex flex-wrap items-center gap-2 mb-3 sm:mb-4">
+                <span className="inline-flex items-center gap-1.5 mono text-[10px] uppercase tracking-widest px-2.5 py-1 rounded bg-green/10 text-green border border-green/20">
+                  {featured.badge ?? "Featured Case Study"}
+                </span>
+                {featured.isPrivate && (
+                  <span className="inline-flex items-center gap-1 mono text-[10px] uppercase tracking-wider px-2.5 py-1 rounded bg-white/5 text-secondary border border-white/10">
+                    <Lock size={11} className="text-orange" />
+                    Confidential
+                  </span>
+                )}
               </div>
-              <h3 className="text-xl sm:text-3xl font-bold text-primary mb-2.5 sm:mb-3 leading-tight">
+              <h3 className="text-xl sm:text-3xl font-bold text-primary mb-2 sm:mb-3 leading-tight">
                 {featured.title}
               </h3>
+              {featured.tagline && (
+                <p className="mono text-xs text-green mb-3">{featured.tagline}</p>
+              )}
               <p className="text-sm sm:text-base text-secondary leading-relaxed mb-5 sm:mb-6">
                 {featured.description}
               </p>
@@ -195,35 +217,61 @@ export default function ProjectsPage() {
                   </span>
                 ))}
               </div>
-              <div className="flex flex-wrap gap-2.5 sm:gap-3">
-                <a
-                  href={featured.projectLink}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="btn-glow flex-1 sm:flex-none justify-center mono text-xs uppercase tracking-wider px-5 py-2.5 rounded-lg inline-flex items-center gap-2 whitespace-nowrap"
-                  style={{
-                    backgroundColor: "var(--accent-green)",
-                    color: "var(--bg-base)",
-                    fontWeight: 600,
-                  }}
-                >
-                  <ExternalLink size={14} />
-                  Live Demo
-                </a>
-                <a
-                  href={featured.githubLink}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="flex-1 sm:flex-none justify-center mono text-xs uppercase tracking-wider px-5 py-2.5 rounded-lg inline-flex items-center gap-2 transition-colors hover:border-green whitespace-nowrap"
-                  style={{
-                    border: "1px solid var(--border)",
-                    color: "var(--text-primary)",
-                    backgroundColor: "rgba(22, 27, 34, 0.6)",
-                  }}
-                >
-                  <Github size={14} />
-                  Source Code
-                </a>
+              <div className="flex flex-wrap items-center gap-2.5 sm:gap-3">
+                {featured.projectLink && (
+                  <a
+                    href={featured.projectLink}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="btn-glow flex-1 sm:flex-none justify-center mono text-xs uppercase tracking-wider px-5 py-2.5 rounded-lg inline-flex items-center gap-2 whitespace-nowrap"
+                    style={{
+                      backgroundColor: "var(--accent-green)",
+                      color: "var(--bg-base)",
+                      fontWeight: 600,
+                    }}
+                  >
+                    <ExternalLink size={14} />
+                    Live Demo
+                  </a>
+                )}
+                {featured.githubLink && (
+                  <a
+                    href={featured.githubLink}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="flex-1 sm:flex-none justify-center mono text-xs uppercase tracking-wider px-5 py-2.5 rounded-lg inline-flex items-center gap-2 transition-colors hover:border-green whitespace-nowrap"
+                    style={{
+                      border: "1px solid var(--border)",
+                      color: "var(--text-primary)",
+                      backgroundColor: "rgba(22, 27, 34, 0.6)",
+                    }}
+                  >
+                    <Github size={14} />
+                    Source Code
+                  </a>
+                )}
+                {featured.isPrivate && !featured.projectLink && (
+                  <>
+                    <span
+                      className="mono text-[11px] px-3.5 py-2.5 rounded-lg inline-flex items-center gap-2 text-secondary"
+                      style={{
+                        backgroundColor: "rgba(22, 27, 34, 0.7)",
+                        border: "1px solid var(--border)",
+                      }}
+                    >
+                      <Lock size={13} className="text-orange shrink-0" />
+                      Private Institutional Repo
+                    </span>
+                    <a
+                      href="#experiences"
+                      className="mono text-xs uppercase tracking-wider px-4 py-2.5 rounded-lg inline-flex items-center gap-1.5 text-green hover:bg-green/10 transition-colors"
+                      style={{ border: "1px solid rgba(61, 214, 140, 0.28)" }}
+                    >
+                      Internship Details
+                      <ArrowRight size={13} />
+                    </a>
+                  </>
+                )}
               </div>
             </div>
           </div>
@@ -236,6 +284,7 @@ export default function ProjectsPage() {
               key={project.title}
               title={project.title}
               tagline={project.tagline}
+              isPrivate={project.isPrivate}
               description={project.description}
               photo={project.photo}
               stack={project.stack}

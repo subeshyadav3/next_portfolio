@@ -39,12 +39,12 @@ const STACK_LAYERS = [
 const SHIPPED_SYSTEMS = [
   {
     name: "Decision Information System (DISI)",
-    detail: "IOE Office of the Dean · On-Site Intern",
-    href: "#experiences",
+    detail: "IOE Office of the Dean · Intern Project",
+    href: "#projects",
   },
   {
-    name: "Transparent Nepal",
-    detail: "RBAC e-governance & budget analytics",
+    name: "Tech Store — MERN E-Commerce",
+    detail: "Full-stack storefront, cart & admin CRUD",
     href: "#projects",
   },
   {

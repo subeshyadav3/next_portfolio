@@ -1,7 +1,7 @@
 "use client";
 import { useState } from "react";
 import Image from "next/image";
-import { ExternalLink, Github, Terminal } from "lucide-react";
+import { ExternalLink, Github, Lock, Terminal } from "lucide-react";
 import {
   SiReact,
   SiNextdotjs,
@@ -25,10 +25,11 @@ import {
 interface ProjectCardProps {
   title: string;
   tagline?: string;
+  isPrivate?: boolean;
   description: string;
   photo: string[];
   stack: string[];
-  projectLink: string;
+  projectLink?: string;
   githubLink?: string;
   index: number;
 }
@@ -39,6 +40,7 @@ const iconMap: Record<
 > = {
   React: SiReact,
   "React 18": SiReact,
+  "React 19": SiReact,
   "Next.js": SiNextdotjs,
   NodeJS: SiNodedotjs,
   "Node.js": SiNodedotjs,
@@ -128,6 +130,7 @@ function ProjectPlaceholder({
 export default function ProjectCard({
   title,
   tagline,
+  isPrivate,
   description,
   photo,
   stack,
@@ -224,20 +227,22 @@ export default function ProjectCard({
           className="mt-4 sm:mt-5 pt-3.5 sm:pt-4 flex items-center gap-2.5 sm:gap-3"
           style={{ borderTop: "1px solid rgba(255,255,255,0.06)" }}
         >
-          <a
-            href={projectLink}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="flex-1 sm:flex-none justify-center mono text-[11px] uppercase tracking-wider px-3.5 py-2 sm:py-1.5 rounded-md inline-flex items-center gap-1.5 transition-opacity hover:opacity-90"
-            style={{
-              backgroundColor: "var(--accent-green)",
-              color: "var(--bg-base)",
-              fontWeight: 600,
-            }}
-          >
-            <ExternalLink size={12} />
-            Live
-          </a>
+          {projectLink && (
+            <a
+              href={projectLink}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="flex-1 sm:flex-none justify-center mono text-[11px] uppercase tracking-wider px-3.5 py-2 sm:py-1.5 rounded-md inline-flex items-center gap-1.5 transition-opacity hover:opacity-90"
+              style={{
+                backgroundColor: "var(--accent-green)",
+                color: "var(--bg-base)",
+                fontWeight: 600,
+              }}
+            >
+              <ExternalLink size={12} />
+              Live
+            </a>
+          )}
           {githubLink && (
             <a
               href={githubLink}
@@ -251,6 +256,12 @@ export default function ProjectCard({
               <Github size={12} />
               Code
             </a>
+          )}
+          {isPrivate && !projectLink && !githubLink && (
+            <span className="mono text-[11px] text-secondary inline-flex items-center gap-1.5">
+              <Lock size={12} className="text-orange" />
+              Private Institutional Project
+            </span>
           )}
         </div>
       </div>
