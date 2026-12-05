@@ -109,6 +109,12 @@ export default function RootLayout({
         <meta name="viewport" content="width=device-width, initial-scale=1" />
         <meta name="google-adsense-account" content="ca-pub-1645582511604527" />
         <script
+          dangerouslySetInnerHTML={{
+            __html:
+              'globalThis.__name=globalThis.__name||function(t,v){return Object.defineProperty(t,"name",{value:v,configurable:true})};',
+          }}
+        />
+        <script
           async
           src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-1645582511604527"
           crossOrigin="anonymous"
