@@ -1,20 +1,160 @@
-import { MDXRemote } from "next-mdx-remote/rsc";
+import { Fragment, jsx, jsxs } from "react/jsx-runtime";
+import { unified } from "unified";
+import remarkParse from "remark-parse";
+import remarkMdx from "remark-mdx";
 import remarkGfm from "remark-gfm";
 import remarkDirective from "remark-directive";
 import remarkMath from "remark-math";
+import remarkRehype, { type Options as RemarkRehypeOptions } from "remark-rehype";
 import rehypeRaw from "rehype-raw";
 import rehypeSlug from "rehype-slug";
 import rehypeAutolinkHeadings from "rehype-autolink-headings";
 import rehypeKatex from "rehype-katex";
 import rehypeExternalLinks from "rehype-external-links";
+import { toJsxRuntime, type Components, type Jsx } from "hast-util-to-jsx-runtime";
+import type { Expression } from "estree";
 
 import { mdxComponents } from "@/components/blog/mdx-components";
 import { TocItem } from "./types";
 import { slugifyText } from "./slugs";
 
 /* -------------------------------------------------------------------------- */
-/*  Compile MDX source → React tree                                           */
+/*  Safe zero-eval ESTree evaluator (Workers / strict CSP safe)               */
 /* -------------------------------------------------------------------------- */
+
+const MDX_PASSTHROUGH_NODES = [
+  "mdxJsxFlowElement",
+  "mdxJsxTextElement",
+  "mdxFlowExpression",
+  "mdxTextExpression",
+  "mdxjsEsm",
+];
+
+function evaluateStaticExpression(expr: Expression | null | undefined): unknown {
+  if (!expr) return undefined;
+
+  switch (expr.type) {
+    case "Literal":
+      return expr.value;
+
+    case "Identifier":
+      if (expr.name === "undefined") return undefined;
+      if (expr.name === "NaN") return Number.NaN;
+      if (expr.name === "Infinity") return Number.POSITIVE_INFINITY;
+      return undefined;
+
+    case "UnaryExpression": {
+      const arg = evaluateStaticExpression(expr.argument);
+      if (expr.operator === "-") return -Number(arg);
+      if (expr.operator === "+") return +Number(arg);
+      if (expr.operator === "!") return !arg;
+      if (expr.operator === "~") return ~Number(arg);
+      if (expr.operator === "void") return undefined;
+      if (expr.operator === "typeof") return typeof arg;
+      return undefined;
+    }
+
+    case "BinaryExpression": {
+      if (expr.left.type === "PrivateIdentifier") return undefined;
+      const left = evaluateStaticExpression(expr.left);
+      const right = evaluateStaticExpression(expr.right);
+      if (expr.operator === "+") {
+        return typeof left === "string" || typeof right === "string"
+          ? `${String(left ?? "")}${String(right ?? "")}`
+          : Number(left) + Number(right);
+      }
+      if (expr.operator === "-") return Number(left) - Number(right);
+      if (expr.operator === "*") return Number(left) * Number(right);
+      if (expr.operator === "/") return Number(left) / Number(right);
+      if (expr.operator === "%") return Number(left) % Number(right);
+      return undefined;
+    }
+
+    case "TemplateLiteral":
+      if (expr.expressions.length === 0) {
+        return expr.quasis.map((q) => q.value.cooked ?? q.value.raw).join("");
+      }
+      return expr.quasis.reduce((acc, quasi, idx) => {
+        const chunk = quasi.value.cooked ?? quasi.value.raw;
+        const val =
+          idx < expr.expressions.length
+            ? String(evaluateStaticExpression(expr.expressions[idx]) ?? "")
+            : "";
+        return acc + chunk + val;
+      }, "");
+
+    case "ArrayExpression": {
+      const out: unknown[] = [];
+      for (const item of expr.elements) {
+        if (!item) {
+          out.push(undefined);
+        } else if (item.type === "SpreadElement") {
+          const spreadVal = evaluateStaticExpression(item.argument);
+          if (Array.isArray(spreadVal)) out.push(...spreadVal);
+        } else {
+          out.push(evaluateStaticExpression(item));
+        }
+      }
+      return out;
+    }
+
+    case "ObjectExpression": {
+      const obj: Record<string, unknown> = {};
+      for (const prop of expr.properties) {
+        if (prop.type === "SpreadElement") {
+          const spreadVal = evaluateStaticExpression(prop.argument);
+          if (spreadVal && typeof spreadVal === "object") {
+            Object.assign(obj, spreadVal);
+          }
+          continue;
+        }
+        let key: string | undefined;
+        if (!prop.computed && prop.key.type === "Identifier") {
+          key = prop.key.name;
+        } else if (prop.key.type === "Literal") {
+          key = String(prop.key.value);
+        } else if (prop.computed) {
+          key = String(evaluateStaticExpression(prop.key));
+        }
+        if (key !== undefined && prop.value.type !== "ObjectPattern" && prop.value.type !== "ArrayPattern" && prop.value.type !== "AssignmentPattern" && prop.value.type !== "RestElement") {
+          obj[key] = evaluateStaticExpression(prop.value);
+        }
+      }
+      return obj;
+    }
+
+    default:
+      return undefined;
+  }
+}
+
+/* -------------------------------------------------------------------------- */
+/*  Compile MDX source → React tree (zero eval / new Function)                */
+/* -------------------------------------------------------------------------- */
+
+const mdxProcessor = unified()
+  .use(remarkParse)
+  .use(remarkMdx)
+  .use(remarkGfm)
+  .use(remarkDirective)
+  .use(remarkMath)
+  .use(remarkRehype, {
+    allowDangerousHtml: true,
+    passThrough: MDX_PASSTHROUGH_NODES as unknown as RemarkRehypeOptions["passThrough"],
+  })
+  .use(rehypeRaw, {
+    passThrough: MDX_PASSTHROUGH_NODES,
+  })
+  .use(rehypeSlug)
+  .use(rehypeAutolinkHeadings, {
+    behavior: "append",
+    properties: { className: ["heading-anchor"] },
+  })
+  .use(rehypeKatex)
+  .use(rehypeExternalLinks, {
+    target: "_blank",
+    rel: ["noopener", "noreferrer", "nofollow"],
+  });
 
 export async function compilePostMdx(
   source: string,
@@ -31,52 +171,21 @@ export async function compilePostMdx(
   // duplication below the footer.
   processed = stripTocSection(processed);
 
-  return (
-    <MDXRemote
-      source={processed}
-      components={mdxComponents(category)}
-      options={{
-        mdxOptions: {
-          remarkPlugins: [remarkGfm, remarkDirective, remarkMath],
-          rehypePlugins: [
-            [
-              rehypeRaw,
-              {
-                // Allow MDX-specific nodes to pass through unprocessed
-                passThrough: [
-                  "mdxJsxFlowElement",
-                  "mdxJsxTextElement",
-                  "mdxFlowExpression",
-                  "mdxTextExpression",
-                  "mdxjsEsm",
-                ],
-              },
-            ],
-            rehypeSlug,
-            [
-              rehypeAutolinkHeadings,
-              { behavior: "append", properties: { className: ["heading-anchor"] } },
-            ],
-            rehypeKatex,
-            [
-              rehypeExternalLinks,
-              { target: "_blank", rel: ["noopener", "noreferrer", "nofollow"] },
-            ],
-            // NOTE: rehype-sanitize is intentionally omitted here.
-            // MDX content is authored/trusted (not user input), and sanitization
-            // strips HTML rendered by custom components (aside, dt, dd, footer,
-            // button, dl, etc.), causing entire content blocks to disappear.
-          ],
-        },
-        parseFrontmatter: false,
-        // next-mdx-remote defaults blockJS to true, which strips `{...}` JSX
-        // prop expressions (e.g. <FAQ items={[...]} /> height={900}). Content is
-        // trusted/self-authored, so expressions are allowed and dangerous JS
-        // calls stay blocked by CreateRemoveDangerousCallsPlugin.
-        blockJS: false,
-      }}
-    />
-  );
+  const mdast = mdxProcessor.parse(processed);
+  const hast = await mdxProcessor.run(mdast);
+
+  return toJsxRuntime(hast, {
+    Fragment,
+    jsx: jsx as Jsx,
+    jsxs: jsxs as Jsx,
+    development: false,
+    ignoreInvalidStyle: true,
+    components: mdxComponents(category) as Partial<Components>,
+    createEvaluater: () => ({
+      evaluateExpression: evaluateStaticExpression,
+      evaluateProgram: () => undefined,
+    }),
+  });
 }
 
 /* -------------------------------------------------------------------------- */
