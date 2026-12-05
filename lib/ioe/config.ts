@@ -1,18 +1,17 @@
 /**
  * IOE feature configuration.
  *
- * Public IOE routes 404 when disabled; navigation and sitemap entries are
- * omitted too. The Blog section is never affected.
+ * Enabled by default so CI/Edge builds without local .env still prerender /ioe
+ * and include /ioe entries in sitemap.xml. Set IOE_ENABLED="false" and
+ * NEXT_PUBLIC_IOE_ENABLED="false" to disable public /ioe routes.
  */
 
-export const IOE_ENABLED = process.env.IOE_ENABLED === "true";
+export const IOE_ENABLED = process.env.IOE_ENABLED !== "false";
 
 /**
- * Client-visible flag (navbar/footer links). Keep in sync with IOE_ENABLED in
- * your deploy env (both vars set to "true"). Server routes always enforce
- * IOE_ENABLED regardless of this value.
+ * Client-visible flag (navbar/footer links). Keep in sync with IOE_ENABLED.
  */
-export const IOE_UI_VISIBLE = process.env.NEXT_PUBLIC_IOE_ENABLED === "true";
+export const IOE_UI_VISIBLE = process.env.NEXT_PUBLIC_IOE_ENABLED !== "false";
 
 /**
  * Toggle direct PDF download buttons across /ioe.
