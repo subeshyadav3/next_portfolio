@@ -34,14 +34,14 @@
   --cat-review:  #b45309;
 
   /* Prose type scale */
-  --prose-size:          1.125rem;
-  --prose-line-height:   1.9;
-  --prose-max-width:     68ch;
+  --prose-size:          1.0625rem;
+  --prose-line-height:   1.78;
+  --prose-max-width:     70ch;
   --prose-font:          "Source Serif 4", Georgia, serif;
   --prose-font-ui:       "Inter", system-ui, sans-serif;
   --prose-font-mono:     "JetBrains Mono", "Fira Code", monospace;
-  --prose-gap:           1.6em;
-  --prose-section-gap:   3.5rem;
+  --prose-gap:           1.45em;
+  --prose-section-gap:   3rem;
 
   /* Devanagari */
   --prose-font-dev:      "Noto Sans Devanagari", sans-serif;
@@ -176,19 +176,19 @@ body {
 .blog-prose h2,
 .blog-prose h3,
 .blog-prose h4 {
-  font-family: var(--prose-font);
+  font-family: var(--prose-font-ui);
   color: var(--blog-text);
   font-weight: 700;
-  letter-spacing: -0.025em;
-  scroll-margin-top: 5rem;
+  letter-spacing: -0.02em;
+  scroll-margin-top: 7.5rem;
 }
 
 .blog-prose h2 {
-  font-size: 1.65rem;
-  line-height: 1.25;
-  margin-top: 3.25rem;
-  margin-bottom: 1rem;
-  padding-bottom: 0.6rem;
+  font-size: 1.55rem;
+  line-height: 1.28;
+  margin-top: 2.75rem;
+  margin-bottom: 0.9rem;
+  padding-bottom: 0.55rem;
   border-bottom: 1px solid var(--blog-border);
 }
 
@@ -364,15 +364,15 @@ body {
 @media (max-width: 768px) {
   .blog-prose {
     font-size: 1rem;
+    line-height: 1.74;
   }
   .blog-prose h2 {
-    font-size: 1.5rem;
+    font-size: 1.375rem;
+    margin-top: 2.25rem;
   }
   .blog-prose h3 {
-    font-size: 1.25rem;
-  }
-  .blog-prose > p:first-of-type:not(.poem-line)::first-letter {
-    font-size: 2.8em;
+    font-size: 1.15rem;
+    margin-top: 1.75rem;
   }
 }
 

@@ -15,235 +15,234 @@ tags:
 author: Subesh Yadav
 authorUrl: 'https://subeshyadav.com.np/blog/author'
 image: ''
-readingTime: 10
+readingTime: 8
 featured: false
 ---
 
-## Class 7 QBASIC
+QBASIC is often the first real programming language Class 7 students write in school computer labs across Nepal. Because its commands look like everyday English words (`INPUT`, `PRINT`, `IF`, `FOR`), it helps beginners learn step-by-step logic without worrying about confusing punctuation before moving on to C, Python, or JavaScript in higher classes.
 
-### Qbasic:
+## What Is QBASIC?
 
-It is a high-level programming language. It is one of the most popular programming languages in the BASIC family. BASIC stands for **Beginners All-Purpose Symbolic Instruction Code**. The BASIC programming language was developed by Professors John George Kemeny and Thomas Kurtz at the Dartmouth College, USA in 1964 AD. The BASIC language has different versions: GWBASIC, TURBO QBASIC, BASICA, Visual BASIC, and QBASIC.
+QBASIC (Quick Beginners All-Purpose Symbolic Instruction Code) is a high-level programming language released by Microsoft Corporation in 1985. It belongs to the BASIC language family originally designed in 1964 by Professors John George Kemeny and Thomas Kurtz at Dartmouth College in the USA so students outside engineering could start coding easily.
 
-QBASIC was developed by Microsoft Corporation, the USA in 1985. It is a high-level programming language. The high-level programming languages are similar to the English language. So it is easy to write programs using a high-level language. QBASIC is very simple and easy to understand. So, this language is most popular for beginners such as school students. Once you learn QBASIC programming, it will be helpful to learn other high-level programming languages such as C, C++, Java, PHP etc.
+Other dialects in the same family include GWBASIC, BASICA, Turbo BASIC, and Visual Basic. Compared to machine code (`0`s and `1`s), QBASIC reads like plain English, runs line by line inside an integrated blue editor window, and checks typing errors immediately.
 
----
+## Inside the QBASIC Editor Window
 
-## The QBASIC Window
+When you launch QBASIC (or QB64 on modern Windows computers), you interact with two areas:
+- **Welcome Dialog Box:** Press **Esc** to dismiss the startup help prompt.
+- **Program Window (Blue Screen):** Where you type, edit, and organize instructions.
 
-When you open QBASIC, you see two windows:
-
-- **Welcome dialog box** — press Enter to continue.
-- **Blue screen (Program window)** — where you type your program.
-
-To run a program, press **F5**. To save a program, press **F6** to move to the menu, choose File, then Save, or simply press **Alt + F** and select Save. To open an existing program, use File → Open.
-
-Every QBASIC program normally starts with **CLS** (clear screen) and ends with **END**.
-
----
+### Essential Shortcuts
+- **F5:** Runs the entire program from top to bottom.
+- **Alt + F -> Save:** Saves your `.BAS` file cleanly inside your school lab folder.
+- **CLS** and **END:** Nearly every beginner exam program begins with `CLS` (Clear Screen) so old output is wiped away, and finishes with `END`.
 
 ## Variables and Data Types
 
-A variable is a named memory location that stores data. The value of a variable can change while the program runs.
+A **variable** is a named box in computer memory used to hold a value that can change while your program runs.
 
-| Data type | Suffix | Example | Meaning |
+<ResponsiveTable>
+| Data Type | Suffix Symbol | Example | What It Stores |
 |---|---|---|---|
-| Numeric (integer/real) | none | `AGE = 12` | Stores numbers |
-| String (text) | `$` | `NAME$ = "Ram"` | Stores words or sentences |
+| **Numeric** | None | `AGE = 12` | Whole numbers or decimals used in calculations |
+| **String** | `$` | `NAME$ = "Ram"` | Words, names, or characters enclosed in double quotes |
+</ResponsiveTable>
 
-Rules for variable names in QBASIC:
+### Variable Naming Rules in Exams
+1. Start every variable name with an **alphabet letter** (letters, digits, and periods are allowed afterward; no spaces).
+2. Keep variable names concise (up to 40 characters max).
+3. Never use QBASIC reserved keywords (`PRINT`, `INPUT`, `END`, `IF`, `FOR`, `REM`) as variable names.
 
-- A variable name can contain letters, digits and dots, but it must **start with a letter**.
-- It cannot be longer than 40 characters.
-- It must not be a reserved word (like PRINT, INPUT, END, IF).
+## Core Operators and Statements
 
----
+<ResponsiveTable>
+| Operator | Operation | Sample Expression | Result Example |
+|---|---|---|---|
+| `+` | Addition | `S = 5 + 3` | `8` |
+| `-` | Subtraction | `D = 9 - 4` | `5` |
+| `*` | Multiplication | `P = 6 * 3` | `18` |
+| `/` | Exact Division | `Q = 7 / 2` | `3.5` |
+| `\` | Integer Division | `Q = 7 \ 2` | `3` |
+| `^` | Exponent (Power) | `A = 4 ^ 2` | `16` |
+| `MOD` | Remainder | `R = 10 MOD 3` | `1` |
+</ResponsiveTable>
 
-## Operators Used in QBASIC
+- **Relational operators** compare values inside conditions: `=`, `>`, `<`, `>=`, `<=`, and `<>` (not equal).
+- **Must-know keywords:** `CLS` clears screen output, `INPUT` pauses to take user values, `PRINT` writes answers to the screen, `REM` adds a non-executing comment note, and `END` terminates execution.
 
-### Arithmetic Operators
+<ExamTip>
+**Top 4 Mistakes Class 7 Students Lose Marks On:**
+1. Forgetting the `$` sign on text variables (writing `INPUT "Name"; N` instead of `N$`).
+2. Using `MOD` when division `/` is wanted (`MOD` returns only the remainder, never the quotient).
+3. Opening an `IF ... THEN` block across multiple lines without closing it with `END IF`.
+4. Writing `^1/2` without brackets (`S^1/2` divides by 2 instead of taking square root! Write `^(1/2)` or use `SQR(...)`).
+</ExamTip>
 
-| Operator | Meaning | Example |
-|---|---|---|
-| `+` | Addition | `S = A + B` |
-| `-` | Subtraction | `D = A - B` |
-| `*` | Multiplication | `P = L * B` |
-| `/` | Division | `Q = A / B` |
-| `^` | Power | `R = A ^ 2` |
-| `MOD` | Remainder after division | `R = 10 MOD 3` (result 1) |
-| `\` | Integer division | `Q = 7 \ 2` (result 3) |
+## 15 Worked-Out Class 7 QBASIC Exam Programs
 
-### Relational Operators
-
-Used to compare values: `=`, `>`, `<`, `>=`, `<=`, `<>` (not equal).
-
-### Keywords You Must Know
-
-- **CLS** — clears the screen
-- **INPUT** — takes data from the user
-- **PRINT** — displays output on the screen
-- **REM** — adds a remark (comment) to the program
-- **END** — ends the program
-
----
-
-## Worked Out Examples (Class 7 Exam Programs)
-
-### 1. A program to calculate the area of a triangle where the length of three sides is given.
+### 1. Calculate the area of a triangle given three sides (Heron's Formula)
 
 ```basic
 CLS
-INPUT "ENTER FIRST, SECOND, THIRD SIDE";A,B,C
-S=(A+B+C)/2
-AREA= (S*(S-A)*(S-B)*(S-C))^(1/2)
-PRINT "AREA OF TRIANGLE"; AREA
+INPUT "Enter three sides A, B, C: ", A, B, C
+S = (A + B + C) / 2
+AREA = (S * (S - A) * (S - B) * (S - C)) ^ (1 / 2)
+PRINT "Area of triangle ="; AREA
 END
 ```
 
-Here the program takes three sides from the user, calculates the semi-perimeter S, then applies Heron's formula to find the area.
+Here `S` holds the semi-perimeter `(a+b+c)/2`, and raising the product to `^(1/2)` finds the square root cleanly. Notice the comma `,` after the prompt suppresses QBASIC's automatic `?` mark, whereas a semicolon `;` prints `? `.
 
-### 2. WAP to input two different numbers and calculate their sum and product.
+### 2. Find the sum and product of two input numbers
 
 ```basic
 CLS
-INPUT "ENTER FIRST AND SECOND NUMBER"; A, B
-SUM= A+B
-PRODUCT= A*B
-PRINT "SUM OF TWO NUMBERS"; SUM
-PRINT "PRODUCT OF TWO NUMBER"; PRODUCT
+INPUT "Enter first and second number: ", A, B
+SUM = A + B
+PRODUCT = A * B
+PRINT "Sum ="; SUM
+PRINT "Product ="; PRODUCT
 END
 ```
 
-### 3. Program to enter and print name, class, roll number, and school name.
+### 3. Input and display student name, class, roll number, and school name
 
 ```basic
 CLS
-INPUT "NAME";N$
-INPUT "CLASS";C$
-INPUT "ROLL NO";R
-INPUT "SCHOOL NAME";SN$
-PRINT "NAME";N$
-PRINT "CLASS";C$
-PRINT "ROLL NUMBER";R
-PRINT "SCHOOL NAME";SN$
+INPUT "Student Name: ", N$
+INPUT "Class: ", C$
+INPUT "Roll Number: ", R
+INPUT "School Name: ", SN$
+PRINT "Name: "; N$
+PRINT "Class: "; C$
+PRINT "Roll No: "; R
+PRINT "School: "; SN$
 END
 ```
 
-Note: N$, C$ and SN$ are string variables because they store text. R is a numeric variable.
+Notice `N$`, `C$`, and `SN$` end with `$` because they hold text, while roll number `R` is numeric so it needs no suffix.
 
-### 4. WAP to calculate the area of a rectangle.
+### 4. Calculate the area of a rectangle
 
 ```basic
 CLS
-INPUT "ENTER LENGTH"; L
-INPUT "ENTER BREADTH"; B
-A= L*B
-PRINT "AREA OF RECTANGLE"; A
+INPUT "Enter length: ", L
+INPUT "Enter breadth: ", B
+A = L * B
+PRINT "Area of rectangle ="; A
 END
 ```
 
-### 5. Write a program to change the temperature from Fahrenheit to Celsius.
+### 5. Convert temperature from Fahrenheit to Celsius
 
 ```basic
 CLS
-INPUT "ENTER THE TEMPERATURE IN FAHRENHEIT"; F
-C= (F-32) * 5/9
-PRINT "TEMPERATURE IN CELSIUS"; C
+INPUT "Enter temperature in Fahrenheit: ", F
+C = (F - 32) * 5 / 9
+PRINT "Temperature in Celsius ="; C
 END
 ```
 
-### 6. WAP to calculate simple interest.
+### 6. Calculate Simple Interest
 
 ```basic
 CLS
-INPUT "ENTER PRINCIPAL, TIME, RATE"; P, T, R
-I= (P*T*R) /100
-PRINT "SIMPLE INTEREST"; I
+INPUT "Enter Principal, Time, and Rate: ", P, T, R
+SI = (P * T * R) / 100
+PRINT "Simple Interest ="; SI
 END
 ```
 
-### 7. WAP to calculate the circumference of a circle.
+### 7. Calculate the circumference of a circle
 
 ```basic
 CLS
-INPUT "ENTER RADIUS"; R
-PI = 22/7
+INPUT "Enter radius: ", R
+PI = 22 / 7
 C = 2 * PI * R
-PRINT "CIRCUMFERENCE IS"; C
+PRINT "Circumference ="; C
 END
 ```
 
-### 8. WAP to input cost price (CP) and selling price (SP) and find the profit or loss.
+### 8. Input Cost Price (CP) and Selling Price (SP) to display Profit or Loss
 
 ```basic
 CLS
-INPUT "ENTER CP AND SP"; CP, SP
-PROFIT = SP - CP
-PRINT "PROFIT IS"; PROFIT
+INPUT "Enter CP and SP: ", CP, SP
+IF SP > CP THEN
+  PRINT "Profit ="; SP - CP
+ELSEIF CP > SP THEN
+  PRINT "Loss ="; CP - SP
+ELSE
+  PRINT "Neither Profit nor Loss"
+END IF
 END
 ```
 
-> **Remember:** Profit = Selling Price − Cost Price. If the result is negative, it is a loss.
+Using `IF ... ELSEIF ... ELSE` handles both gain and loss cleanly without printing negative profit numbers.
 
-### 9. WAP to calculate and print the area of four walls.
+### 9. Calculate the area of four walls of a room
 
 ```basic
 CLS
-INPUT "ENTER LENGTH, BREADTH, AND HEIGHT"; L, B, H
-AREA = 2 * H * (L+B)
-PRINT "AREA OF FOUR WALLS"; AREA
+INPUT "Enter length, breadth, height: ", L, B, H
+AREA = 2 * H * (L + B)
+PRINT "Area of four walls ="; AREA
 END
 ```
 
-### 10. WAP to input Nepali currency and change it into Indian currency.
+### 10. Convert Nepali Rupees (NPR) into Indian Rupees (INR)
 
 ```basic
 CLS
-INPUT "NEPALI CURRENCY"; NC
+INPUT "Enter amount in Nepali Currency: ", NC
 IC = NC / 1.6
-PRINT "INDIAN CURRENCY"; IC
+PRINT "Indian Currency ="; IC
 END
 ```
 
-### 11. WAP to input Indian currency and change it into Nepali currency.
+### 11. Convert Indian Rupees (INR) into Nepali Rupees (NPR)
 
 ```basic
 CLS
-INPUT "INDIAN CURRENCY"; IC
+INPUT "Enter amount in Indian Currency: ", IC
 NC = IC * 1.6
-PRINT "NEPALI CURRENCY"; NC
+PRINT "Nepali Currency ="; NC
 END
 ```
 
-### 12. WAP to check whether a number is even or odd.
+### 12. Check whether an input number is Even or Odd
 
 ```basic
 CLS
-INPUT "ENTER A NUMBER"; N
+INPUT "Enter an integer: ", N
 IF N MOD 2 = 0 THEN
-  PRINT "THE NUMBER IS EVEN"
+  PRINT N; "is Even"
 ELSE
-  PRINT "THE NUMBER IS ODD"
+  PRINT N; "is Odd"
 END IF
 END
 ```
 
-### 13. WAP to find the greatest number among three numbers.
+`N MOD 2` returns `0` when `N` divides cleanly by 2 and `1` when there is a remainder.
+
+### 13. Find the largest among three distinct numbers
 
 ```basic
 CLS
-INPUT "ENTER THREE NUMBERS"; A, B, C
+INPUT "Enter three numbers: ", A, B, C
 IF A > B AND A > C THEN
-  PRINT "GREATEST IS"; A
+  PRINT "Greatest ="; A
 ELSEIF B > C THEN
-  PRINT "GREATEST IS"; B
+  PRINT "Greatest ="; B
 ELSE
-  PRINT "GREATEST IS"; C
+  PRINT "Greatest ="; C
 END IF
 END
 ```
 
-### 14. WAP to display numbers from 1 to 10 using a FOR loop.
+### 14. Display counting numbers from 1 to 10 using a FOR loop
 
 ```basic
 CLS
@@ -253,64 +252,30 @@ NEXT I
 END
 ```
 
-### 15. WAP to display your name 5 times using a FOR loop.
+**Dry-run output check:** On pass 1, `I` is `1`, prints `1`. `NEXT I` bumps `I` to `2`, continuing until `I = 10` prints `10` and stops when `I` passes `10`.
+
+### 15. Print a student name 5 times using a FOR loop
 
 ```basic
 CLS
 FOR I = 1 TO 5
-  PRINT "SUDESH"
+  PRINT "SUBESH"
 NEXT I
 END
 ```
 
----
+## Control Statements Quick Summary
 
-## Control Statements in QBASIC
+- **`IF ... THEN ... ELSE`:** Makes decisions so only the branch matching a true condition executes.
+- **`FOR ... NEXT`:** Repeats statements an exact known number of times using a counter variable.
+- **`WHILE ... WEND`:** Keeps looping as long as a given test condition remains true.
 
-### IF...THEN...ELSE
+## Short Viva and Written Exam Q&A
 
-Used to make decisions. The computer checks the condition and runs only the matching block of statements.
+1. **What does BASIC stand for?** Beginners All-Purpose Symbolic Instruction Code.
+2. **Who developed QBASIC and when?** Microsoft Corporation released QBASIC in 1985 AD (building on the Dartmouth BASIC language).
+3. **Why is `CLS` written at the start of most programs?** It clears leftover text from the previous run so fresh results look neat.
+4. **How does `INPUT` differ from `PRINT`?** `INPUT` collects values typed by the user into variables, whereas `PRINT` shows text or computed answers on screen.
+5. **What is a high-level programming language?** A language using human-readable English words and math symbols instead of raw binary instructions.
 
-### FOR...NEXT
-
-Used to repeat a block of statements a fixed number of times. The loop variable starts from the initial value, runs the statements, and then increases by one until it reaches the final value.
-
-### WHILE...WEND
-
-Repeats statements as long as the condition remains true.
-
----
-
-## Important Questions for Class 7 Exam
-
-### 1. What is QBASIC?
-
-QBASIC is a high-level programming language developed by Microsoft Corporation in 1985 AD. It is simple and easy to learn, so it is popular among school students.
-
-### 2. What does BASIC stand for?
-
-BASIC stands for Beginners All-Purpose Symbolic Instruction Code.
-
-### 3. Who developed QBASIC?
-
-QBASIC was developed by Microsoft Corporation.
-
-### 4. What is the function of the INPUT statement?
-
-The INPUT statement takes data from the user and stores it in a variable.
-
-### 5. What is the difference between a string and a numeric variable?
-
-A numeric variable stores numbers and has no suffix, while a string variable stores text and ends with a dollar sign ($).
-
-### 6. Why is CLS used at the beginning of a program?
-
-CLS clears the previous output from the screen so the program starts with a clean display.
-
-### 7. What is a high-level language?
-
-A high-level language is a programming language that uses English-like words and symbols, making it easy for humans to read and write programs.
-
----
-
-**THANKS, IF QUESTION THEN COMMENT BELOW**
+Keep practicing these 15 core patterns in your school lab by tracing outputs on paper first, then typing them to verify your logic!

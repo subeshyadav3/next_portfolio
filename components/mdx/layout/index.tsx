@@ -7,7 +7,7 @@ import type { ReactNode } from "react";
 
 export function ResponsiveTable({ children }: { children: ReactNode }) {
   return (
-    <div className="my-6 overflow-x-auto">
+    <div className="my-6 overflow-x-auto rounded-xl border border-[var(--blog-border)] bg-[var(--blog-surface)] shadow-2xs">
       {children}
     </div>
   );

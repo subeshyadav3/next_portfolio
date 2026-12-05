@@ -21,7 +21,7 @@ export function CategoryCloud({ categories }: CategoryCloudProps) {
             className="inline-flex items-center gap-2 rounded-lg border border-[var(--blog-border)] bg-[var(--blog-surface)] px-4 py-2 text-sm font-medium text-[var(--blog-text-secondary)] hover:border-[var(--blog-accent)] hover:text-[var(--blog-accent)] transition-colors"
           >
             <span>{category.name}</span>
-            <span className="rounded-full bg-[var(--blog-accent-light)] px-2 py-0.5 text-xs text-[var(--blog-accent)]">
+            <span className="rounded-full bg-[var(--blog-accent-tint)] px-2 py-0.5 text-xs font-semibold text-[var(--blog-accent)]">
               {category.count}
             </span>
           </Link>

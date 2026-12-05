@@ -39,7 +39,7 @@ import { WasThisHelpful } from "@/components/blog/WasThisHelpful";
 import { PostComments } from "@/components/blog/PostComments";
 import { getComments } from "@/services/comments.service";
 import { prisma } from "@/db/prisma";
-import { Clock, Calendar } from "lucide-react";
+import { Clock, Calendar, ShieldCheck } from "lucide-react";
 
 interface PageProps {
   params: Promise<{ slug: string }>;
@@ -214,6 +214,15 @@ export default async function BlogPostPage({ params }: PageProps) {
                 <Clock className="h-3.5 w-3.5" />
                 <span>{post.readingTime} min read</span>
               </div>
+              {isExamCategory(post.category) && (
+                <>
+                  <span className="text-[var(--blog-text-faint)] hidden sm:inline">·</span>
+                  <span className="inline-flex items-center gap-1 rounded-md bg-emerald-500/10 px-2 py-0.5 text-[11px] font-semibold text-emerald-700 dark:text-emerald-300">
+                    <ShieldCheck className="h-3 w-3" />
+                    CDC Syllabus Guide
+                  </span>
+                </>
+              )}
             </div>
           </div>
         </header>
@@ -313,7 +322,7 @@ export default async function BlogPostPage({ params }: PageProps) {
             </div>
 
             {/* Sticky Table of Contents Sidebar */}
-            <aside className="hidden lg:block sticky top-24">
+            <aside className="hidden lg:block sticky top-32">
               {toc.length > 0 && (
                 <TableOfContents items={toc} accentColor={categoryAccent} />
               )}

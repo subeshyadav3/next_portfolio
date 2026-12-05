@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { TocItem } from "@/lib/blog/types";
-import { ChevronDown, X, List } from "lucide-react";
+import { X, List } from "lucide-react";
 
 interface MobileTocButtonProps {
   items: TocItem[];
@@ -83,14 +83,14 @@ export function MobileTocButton({ items, accentColor }: MobileTocButtonProps) {
 
   return (
     <>
-      {/* Floating button — bottom-left to not conflict with BackToTop */}
+      {/* Floating button — compact bottom-left pill above safe area */}
       <button
         type="button"
         onClick={() => setOpen(true)}
         aria-label="Open table of contents"
-        className="fixed bottom-8 left-4 z-50 flex h-12 items-center gap-2 rounded-full border border-[var(--blog-border)] bg-[var(--blog-surface)] px-4 text-sm font-medium text-[var(--blog-text)] shadow-lg backdrop-blur-md transition-all hover:shadow-xl hover:border-[var(--blog-accent)] lg:hidden"
+        className="fixed bottom-5 left-4 z-50 flex h-10 items-center gap-2 rounded-full border border-[var(--blog-border)] bg-[var(--blog-surface)]/95 px-3.5 text-xs font-semibold text-[var(--blog-text)] shadow-lg backdrop-blur-md transition-all hover:shadow-xl hover:border-[var(--blog-accent)] lg:hidden"
       >
-        <List className="h-4 w-4 shrink-0" style={{ color: accent }} />
+        <List className="h-3.5 w-3.5 shrink-0" style={{ color: accent }} />
         <span className="max-w-[140px] truncate">{currentLabel}</span>
       </button>
 

@@ -1,9 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import Image from "next/image";
 import { usePathname, useRouter } from "next/navigation";
-import { Search, ChevronDown, Menu, X } from "lucide-react";
+import { Search, ChevronDown, Menu, X, BookOpen, ArrowUpRight } from "lucide-react";
 import { useState, useRef, useEffect } from "react";
 import { ThemeToggle } from "@/components/blog/ThemeToggle";
 import { Newsletter } from "@/components/blog/Newsletter";
@@ -31,14 +30,26 @@ const BLOG_NAV: NavItem[] = [
       { label: "Class 12 (NEB)", href: "/blog/category/class-12" },
     ],
   },
-  { label: "IOE Papers", href: "/ioe", color: getCategoryAccent("class-12") },
+  { label: "IOE Hub", href: "/ioe", color: getCategoryAccent("class-12") },
   { label: "About", href: "/blog/about", color: getCategoryAccent("essays") },
   { label: "Contact", href: "/blog/contact", color: getCategoryAccent("essays") },
 ];
 
-function useIsActive(href?: string): boolean {
+const QUICK_RIBBON = [
+  { label: "All Guides", href: "/blog", exact: true },
+  { label: "Class 10 (SEE)", href: "/blog/category/class-10" },
+  { label: "Class 8 (BLE)", href: "/blog/category/class-8" },
+  { label: "Class 11", href: "/blog/category/class-11" },
+  { label: "Class 12", href: "/blog/category/class-12" },
+  { label: "Essays", href: "/blog/category/essays" },
+  { label: "Stories", href: "/blog/category/stories" },
+  { label: "IOE Papers", href: "/ioe" },
+];
+
+function useIsActive(href?: string, exact = false): boolean {
   const pathname = usePathname();
   if (!href) return false;
+  if (exact) return pathname === href;
   return pathname === href || pathname.startsWith(`${href}/`);
 }
 
@@ -84,7 +95,7 @@ function DesktopNavItem({ item }: { item: NavItem }) {
         {open && (
           <div
             role="menu"
-            className="absolute top-full left-0 mt-2 w-44 rounded-lg border border-[var(--blog-border)] bg-[var(--blog-surface)] shadow-lg py-1"
+            className="absolute top-full left-0 mt-2 w-48 rounded-xl border border-[var(--blog-border)] bg-[var(--blog-surface)] shadow-lg py-1.5"
           >
             {item.children.map((child) => (
               <Link
@@ -105,7 +116,7 @@ function DesktopNavItem({ item }: { item: NavItem }) {
   return (
     <Link
       href={item.href!}
-      className="text-sm font-medium transition-colors"
+      className="text-sm font-medium transition-colors whitespace-nowrap"
       style={{
         color: isActive ? item.color : "var(--blog-text-secondary)",
       }}
@@ -187,8 +198,8 @@ function SearchInput({ onClose }: { onClose?: () => void }) {
         type="text"
         value={query}
         onChange={(e) => setQuery(e.target.value)}
-        placeholder="Search articles..."
-        className="w-full rounded-lg border border-[var(--blog-border)] bg-[var(--blog-surface)] py-2 pl-9 pr-4 text-sm text-[var(--blog-text)] placeholder:text-[var(--blog-text-muted)] focus:border-[var(--blog-accent)] focus:outline-none focus:ring-1 focus:ring-[var(--blog-accent)]"
+        placeholder="Search essays, grammar, notes..."
+        className="w-full rounded-xl border border-[var(--blog-border)] bg-[var(--blog-surface)] py-2 pl-9 pr-8 text-sm text-[var(--blog-text)] placeholder:text-[var(--blog-text-muted)] focus:border-[var(--blog-accent)] focus:outline-none focus:ring-1 focus:ring-[var(--blog-accent)]"
       />
       <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--blog-text-muted)]" />
       {query && (
@@ -198,10 +209,30 @@ function SearchInput({ onClose }: { onClose?: () => void }) {
           className="absolute right-2 top-1/2 -translate-y-1/2 rounded p-1 text-[var(--blog-text-muted)] hover:text-[var(--blog-text)]"
           aria-label="Clear search"
         >
-          <X className="h-3 w-3" />
+          <X className="h-3.5 w-3.5" />
         </button>
       )}
     </form>
+  );
+}
+
+function RibbonLink({
+  item,
+}: {
+  item: { label: string; href: string; exact?: boolean };
+}) {
+  const isActive = useIsActive(item.href, item.exact);
+  return (
+    <Link
+      href={item.href}
+      className={`shrink-0 rounded-full px-3 py-1 text-xs font-medium transition-colors ${
+        isActive
+          ? "bg-[var(--blog-accent)] text-white shadow-2xs"
+          : "text-[var(--blog-text-secondary)] hover:bg-[var(--blog-surface2)] hover:text-[var(--blog-text)]"
+      }`}
+    >
+      {item.label}
+    </Link>
   );
 }
 
@@ -212,7 +243,6 @@ export default function BlogLayout({
 }) {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
-  const [logoError, setLogoError] = useState(false);
   const pathname = usePathname();
 
   useEffect(() => {
@@ -222,32 +252,32 @@ export default function BlogLayout({
 
   return (
     <div className="blog-section min-h-screen flex flex-col">
-      <header className="sticky top-0 z-50 border-b border-[var(--blog-border)] bg-[var(--blog-bg)]/80 backdrop-blur-md">
+      <header className="sticky top-0 z-50 border-b border-[var(--blog-border)] bg-[var(--blog-surface)]/92 backdrop-blur-md">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="flex h-16 items-center justify-between gap-4">
+          <div className="flex h-15 items-center justify-between gap-4">
+            {/* Editorial wordmark — zero external image latency */}
             <Link
               href="/blog"
-              className="text-xl font-semibold tracking-tight text-[var(--blog-text)] shrink-0"
+              className="flex items-center gap-2.5 shrink-0 group"
             >
-              {logoError ? (
-                <>
+              <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[var(--blog-accent)] text-white shadow-2xs transition-transform group-hover:scale-105">
+                <BookOpen className="h-4.5 w-4.5" />
+              </span>
+              <span className="flex flex-col leading-none">
+                <span className="text-base sm:text-lg font-bold tracking-tight text-[var(--blog-text)]">
                   Neb <span className="text-[var(--blog-accent)]">Master</span>
-                </>
-              ) : (
-                <Image
-                  src="https://res.cloudinary.com/dbfo8ibyu/image/upload/w_96,h_96,c_fill,f_auto,q_auto/v1783607381/portfolio/tz3vva86i1xhqdpygj4i.png"
-                  alt="Neb Master"
-                  width={48}
-                  height={48}
-                  priority
-                  className="h-12 w-12"
-                  onError={() => setLogoError(true)}
-                />
-              )}
+                </span>
+                <span className="text-[10px] font-medium uppercase tracking-widest text-[var(--blog-text-muted)]">
+                  Study &amp; Writing
+                </span>
+              </span>
             </Link>
 
             {!searchOpen && (
-              <nav className="hidden md:flex items-center gap-6 lg:gap-8">
+              <nav
+                aria-label="Primary blog navigation"
+                className="hidden md:flex items-center gap-6 lg:gap-7"
+              >
                 {BLOG_NAV.map((item) => (
                   <DesktopNavItem key={item.label} item={item} />
                 ))}
@@ -260,24 +290,31 @@ export default function BlogLayout({
               </div>
             )}
 
-            <div className="flex items-center gap-2 shrink-0">
+            <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+              <Link
+                href="/"
+                className="hidden xl:inline-flex items-center gap-1 rounded-lg border border-[var(--blog-border)] bg-[var(--blog-bg)] px-2.5 py-1.5 text-xs font-medium text-[var(--blog-text-secondary)] hover:border-[var(--blog-accent)] hover:text-[var(--blog-accent)] transition-colors"
+              >
+                <span>Portfolio</span>
+                <ArrowUpRight className="h-3.5 w-3.5" />
+              </Link>
               <ThemeToggle />
               <button
                 type="button"
-                className="hidden md:flex p-2 rounded-full hover:bg-[var(--blog-surface)] transition-colors"
+                className="hidden md:flex p-2 rounded-lg hover:bg-[var(--blog-bg)] transition-colors"
                 aria-label={searchOpen ? "Close search" : "Search"}
                 aria-expanded={searchOpen}
                 onClick={() => setSearchOpen(!searchOpen)}
               >
                 {searchOpen ? (
-                  <X className="h-5 w-5 text-[var(--blog-text-secondary)]" />
+                  <X className="h-4.5 w-4.5 text-[var(--blog-text-secondary)]" />
                 ) : (
-                  <Search className="h-5 w-5 text-[var(--blog-text-secondary)]" />
+                  <Search className="h-4.5 w-4.5 text-[var(--blog-text-secondary)]" />
                 )}
               </button>
               <button
                 type="button"
-                className="md:hidden p-2 rounded-full hover:bg-[var(--blog-surface)] transition-colors"
+                className="md:hidden p-2 rounded-lg hover:bg-[var(--blog-bg)] transition-colors"
                 aria-label="Toggle menu"
                 aria-expanded={mobileOpen}
                 onClick={() => setMobileOpen(!mobileOpen)}
@@ -290,11 +327,18 @@ export default function BlogLayout({
               </button>
             </div>
           </div>
+
+          {/* Slim Quick-Track Ribbon for 1-tap navigation on mobile and desktop */}
+          <div className="flex items-center gap-1.5 overflow-x-auto border-t border-[var(--blog-border)]/70 py-2 scrollbar-none">
+            {QUICK_RIBBON.map((item) => (
+              <RibbonLink key={item.href} item={item} />
+            ))}
+          </div>
         </div>
 
         {mobileOpen && (
           <div className="md:hidden border-t border-[var(--blog-border)] bg-[var(--blog-bg)]">
-            <div className="mx-auto max-w-7xl px-4 py-3 sm:px-6 lg:px-8 space-y-1">
+            <div className="mx-auto max-w-7xl px-4 py-3 sm:px-6 space-y-1">
               {BLOG_NAV.map((item) => (
                 <MobileNavItem
                   key={item.label}
@@ -305,9 +349,17 @@ export default function BlogLayout({
               <Link
                 href="/blog/search"
                 onClick={() => setMobileOpen(false)}
-                className="block py-3 text-base font-medium text-[var(--blog-text-secondary)] hover:text-[var(--blog-accent)]"
+                className="block py-3 text-base font-medium text-[var(--blog-text-secondary)] hover:text-[var(--blog-accent)] border-b border-[var(--blog-border)]"
               >
-                Search
+                Search Articles
+              </Link>
+              <Link
+                href="/"
+                onClick={() => setMobileOpen(false)}
+                className="flex items-center justify-between py-3 text-sm font-medium text-[var(--blog-accent)]"
+              >
+                <span>Back to Developer Portfolio</span>
+                <ArrowUpRight className="h-4 w-4" />
               </Link>
             </div>
           </div>
@@ -318,64 +370,95 @@ export default function BlogLayout({
 
       <footer className="border-t border-[var(--blog-border)] bg-[var(--blog-surface)]">
         <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
-          <div className="mb-12">
+          <div className="mb-10">
             <Newsletter />
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-4 gap-8">
-            <div className="md:col-span-2">
+          {/* Balanced 4-column footer grid */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
+            <div>
               <Link
                 href="/blog"
-                className="text-2xl font-semibold text-[var(--blog-text)]"
+                className="inline-flex items-center gap-2 text-xl font-bold text-[var(--blog-text)]"
               >
-              Neb <span className="text-[var(--blog-accent)]">Master</span>
+                <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-[var(--blog-accent)] text-white">
+                  <BookOpen className="h-3.5 w-3.5" />
+                </span>
+                <span>
+                  Neb <span className="text-[var(--blog-accent)]">Master</span>
+                </span>
               </Link>
               <p className="mt-3 text-sm text-[var(--blog-text-secondary)] leading-relaxed">
-                Essays, poems, stories, exam notes, and writing — from Nepal and beyond.
+                Curated study notes, exam prep guides, essays, and literature resources aligned with Nepali curricula.
               </p>
+              <Link
+                href="/blog/author"
+                className="mt-3 inline-flex items-center text-sm font-semibold text-[var(--blog-accent)] hover:underline"
+              >
+                Meet the author →
+              </Link>
             </div>
+
             <div>
-              <h3 className="text-sm font-semibold text-[var(--blog-text)]">
-                Quick Links
+              <h3 className="text-xs font-semibold uppercase tracking-wider text-[var(--blog-text-muted)]">
+                Study Tracks
               </h3>
               <ul className="mt-3 space-y-2">
                 <li>
-                  <Link
-                    href="/blog/about"
-                    className="text-sm text-[var(--blog-text-secondary)] hover:text-[var(--blog-accent)] transition-colors"
-                  >
+                  <Link href="/blog/category/class-10" className="text-sm text-[var(--blog-text-secondary)] hover:text-[var(--blog-accent)] transition-colors">
+                    Class 10 (SEE) Guides
+                  </Link>
+                </li>
+                <li>
+                  <Link href="/blog/category/class-8" className="text-sm text-[var(--blog-text-secondary)] hover:text-[var(--blog-accent)] transition-colors">
+                    Class 8 (BLE) Notes
+                  </Link>
+                </li>
+                <li>
+                  <Link href="/blog/category/class-11" className="text-sm text-[var(--blog-text-secondary)] hover:text-[var(--blog-accent)] transition-colors">
+                    Class 11 &amp; 12 (NEB)
+                  </Link>
+                </li>
+                <li>
+                  <Link href="/blog/category/essays" className="text-sm text-[var(--blog-text-secondary)] hover:text-[var(--blog-accent)] transition-colors">
+                    Essays &amp; Writing
+                  </Link>
+                </li>
+                <li>
+                  <Link href="/ioe" className="text-sm font-medium text-[var(--blog-accent)] hover:underline">
+                    IOE Question Papers Hub
+                  </Link>
+                </li>
+              </ul>
+            </div>
+
+            <div>
+              <h3 className="text-xs font-semibold uppercase tracking-wider text-[var(--blog-text-muted)]">
+                Site &amp; Policies
+              </h3>
+              <ul className="mt-3 space-y-2">
+                <li>
+                  <Link href="/blog/about" className="text-sm text-[var(--blog-text-secondary)] hover:text-[var(--blog-accent)] transition-colors">
                     About Us
                   </Link>
                 </li>
                 <li>
-                  <Link
-                    href="/blog/contact"
-                    className="text-sm text-[var(--blog-text-secondary)] hover:text-[var(--blog-accent)] transition-colors"
-                  >
+                  <Link href="/blog/contact" className="text-sm text-[var(--blog-text-secondary)] hover:text-[var(--blog-accent)] transition-colors">
                     Contact
                   </Link>
                 </li>
                 <li>
-                  <Link
-                    href="/blog/privacy"
-                    className="text-sm text-[var(--blog-text-secondary)] hover:text-[var(--blog-accent)] transition-colors"
-                  >
+                  <Link href="/blog/privacy" className="text-sm text-[var(--blog-text-secondary)] hover:text-[var(--blog-accent)] transition-colors">
                     Privacy Policy
                   </Link>
                 </li>
                 <li>
-                  <Link
-                    href="/blog/terms"
-                    className="text-sm text-[var(--blog-text-secondary)] hover:text-[var(--blog-accent)] transition-colors"
-                  >
+                  <Link href="/blog/terms" className="text-sm text-[var(--blog-text-secondary)] hover:text-[var(--blog-accent)] transition-colors">
                     Terms of Service
                   </Link>
                 </li>
                 <li>
-                  <Link
-                    href="/blog/disclaimer"
-                    className="text-sm text-[var(--blog-text-secondary)] hover:text-[var(--blog-accent)] transition-colors"
-                  >
+                  <Link href="/blog/disclaimer" className="text-sm text-[var(--blog-text-secondary)] hover:text-[var(--blog-accent)] transition-colors">
                     Disclaimer
                   </Link>
                 </li>
@@ -390,25 +473,17 @@ export default function BlogLayout({
                 </li>
               </ul>
             </div>
+
             <div>
-              <h3 className="text-sm font-semibold text-[var(--blog-text)]">
-                About
-              </h3>
-              <p className="mt-3 text-sm text-[var(--blog-text-secondary)] leading-relaxed">
-                Essays, poems, stories, and study materials for students and readers.
-              </p>
-              <Link
-                href="/blog/author"
-                className="mt-3 inline-flex items-center text-sm font-medium text-[var(--blog-accent)] hover:underline"
-              >
-                View profile →
-              </Link>
-            </div>
-            <div>
-              <h3 className="text-sm font-semibold text-[var(--blog-text)]">
+              <h3 className="text-xs font-semibold uppercase tracking-wider text-[var(--blog-text-muted)]">
                 Connect
               </h3>
               <ul className="mt-3 space-y-2">
+                <li>
+                  <Link href="/" className="text-sm text-[var(--blog-text-secondary)] hover:text-[var(--blog-accent)] transition-colors">
+                    Developer Portfolio
+                  </Link>
+                </li>
                 <li>
                   <a
                     href="https://github.com/subeshyadav3"
@@ -421,7 +496,7 @@ export default function BlogLayout({
                 </li>
                 <li>
                   <a
-                    href="https://www.linkedin.com/in/subeshyadav"
+                    href="https://linkedin.com/in/subeshyadav3"
                     target="_blank"
                     rel="noopener noreferrer"
                     className="text-sm text-[var(--blog-text-secondary)] hover:text-[var(--blog-accent)] transition-colors"
@@ -429,11 +504,18 @@ export default function BlogLayout({
                     LinkedIn
                   </a>
                 </li>
+                <li>
+                  <Link href="/blog/rss.xml" className="text-sm text-[var(--blog-text-secondary)] hover:text-[var(--blog-accent)] transition-colors">
+                    RSS Feed
+                  </Link>
+                </li>
               </ul>
             </div>
           </div>
-          <div className="mt-8 pt-8 border-t border-[var(--blog-border)] text-center text-sm text-[var(--blog-text-muted)]">
-            © {new Date().getFullYear()} Neb Master. All rights reserved.
+
+          <div className="mt-10 pt-6 border-t border-[var(--blog-border)] flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-[var(--blog-text-muted)]">
+            <p>© {new Date().getFullYear()} Neb Master · Subesh Yadav. All rights reserved.</p>
+            <p>Educational guides &amp; literature crafted for clarity.</p>
           </div>
         </div>
       </footer>

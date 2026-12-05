@@ -128,7 +128,8 @@ function normalizeLegacyHtml(src: string): string {
   //    which remark-math does tokenize as math.
   out = out
     .replace(/^\s*\\\[\s*$/gm, "$$$$")
-    .replace(/^\s*\\\]\s*$/gm, "$$$$");
+    .replace(/^\s*\\\]\s*$/gm, "$$$$")
+    .replace(/^\s*\*\*Tags:\*\*.*$/gim, "");
   return out;
 }
 
