@@ -39,14 +39,41 @@ const projectsData: ProjectItem[] = [
   },
   {
     title: "Tech Store — MERN Stack E-Commerce",
-    badge: "Featured Live Build",
+    badge: "Live Production Build",
     tagline: "Full-Stack Storefront & Admin CRUD",
     description:
       "Full-stack e-commerce platform and admin dashboard featuring product catalog search, persistent cart state, order checkout workflows, and role-protected inventory CRUD built on React, Node.js, Express, and MongoDB.",
     photo: ["/projects/store.png", "/projects/store1.png", "/projects/store2.png"],
+    screenLabels: ["Storefront", "Catalog", "Admin"],
     stack: ["React", "Node.js", "Express", "MongoDB"],
     projectLink: "https://frontendstore-five.vercel.app/",
     githubLink: "https://github.com/subeshyadav3/store",
+  },
+  {
+    title: "Thesis & Project Management System (IOE)",
+    badge: "Pulchowk Campus MIS",
+    tagline: "5-Role Academic MIS · Group, Rubric & PDF Engine",
+    description:
+      "Full-stack academic MIS built for managing bachelor project groups and master's theses at IOE Pulchowk Campus. Implements 5-role RBAC (Maintainer, Coordinator, Supervisor, Student, External Examiner), proposal submissions, weighted grading rubrics, live printable PDF evaluation sheets, email alerts, and Excel bulk imports.",
+    photo: [
+      "/projects/thesis/home.png",
+      "/projects/thesis/dashboard.png",
+      "/projects/thesis/evaluation.png",
+      "/projects/thesis/pdf.png",
+      "/projects/thesis/student.png",
+      "/projects/thesis/submissions.png",
+    ],
+    screenLabels: [
+      "Dashboard",
+      "Projects",
+      "Grading",
+      "PDF Review",
+      "Student",
+      "Submissions",
+    ],
+    stack: ["React 18", "Node.js", "Express", "PostgreSQL", "Prisma", "JWT"],
+    projectLink: "https://github.com/subeshyadav3/project-thesis_MIS",
+    githubLink: "https://github.com/subeshyadav3/project-thesis_MIS",
   },
   {
     title: "Transparent Nepal: Full-Stack E-Governance Portal",
@@ -60,24 +87,10 @@ const projectsData: ProjectItem[] = [
       "/projects/egov/project_inside.png",
       "/projects/egov/analytics.png",
     ],
+    screenLabels: ["Portal", "Citizen", "Projects", "Detail", "Analytics"],
     stack: ["Next.js", "TypeScript", "Tailwind CSS", "NextAuth", "Shadcn UI", "Prisma", "PostgreSQL"],
     projectLink: "https://egov-nepal.vercel.app/",
     githubLink: "https://github.com/subeshyadav3/Transparent_Nepal_eGovernance_Project",
-  },
-  {
-    title: "Thesis & Project Management System (IOE)",
-    tagline: "5-Role Academic MIS · Pulchowk Campus",
-    description:
-      "Academic MIS built for managing bachelor project groups and master's theses at IOE Pulchowk Campus. Implements 5-role RBAC (Maintainer, Coordinator, Supervisor, Student, External Examiner), proposal reviews, grading rubrics, email alerts, and Excel imports.",
-    photo: [
-      "/projects/thesis/home.png",
-      "/projects/thesis/dashboard.png",
-      "/projects/thesis/evaluation.png",
-    ],
-    screenLabels: ["Overview", "Dashboard", "Evaluation"],
-    stack: ["React 18", "Node.js", "Express", "PostgreSQL", "Prisma", "JWT"],
-    projectLink: "https://github.com/subeshyadav3/project-thesis_MIS",
-    githubLink: "https://github.com/subeshyadav3/project-thesis_MIS",
   },
   {
     title: "Smart Mart Management System",
@@ -95,6 +108,7 @@ const projectsData: ProjectItem[] = [
     description:
       "Modern publishing platform powered by Next.js API routes, Prisma ORM, PostgreSQL, Clerk authentication, shadcn/ui, and automated article summarization.",
     photo: ["/projects/blog.png", "/projects/blog1.png", "/projects/blog2.png"],
+    screenLabels: ["Home", "Article", "Summary"],
     stack: ["Next.js", "TypeScript", "Tailwind CSS", "Clerk", "Shadcn UI", "OpenAI"],
     projectLink: "https://blog-app-tau-ashy.vercel.app/",
     githubLink: "https://github.com/subeshyadav3/blog_app",

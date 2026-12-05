@@ -1,7 +1,14 @@
 "use client";
 import { useState } from "react";
 import Image from "next/image";
-import { ExternalLink, Github, Lock, Terminal } from "lucide-react";
+import {
+  ChevronLeft,
+  ChevronRight,
+  ExternalLink,
+  Github,
+  Lock,
+  Terminal,
+} from "lucide-react";
 import {
   SiReact,
   SiNextdotjs,
@@ -28,6 +35,7 @@ interface ProjectCardProps {
   isPrivate?: boolean;
   description: string;
   photo: string[];
+  screenLabels?: string[];
   stack: string[];
   projectLink?: string;
   githubLink?: string;
@@ -83,7 +91,6 @@ function ProjectPlaceholder({
           "radial-gradient(circle at 80% 20%, rgba(61,214,140,0.12), transparent 55%), linear-gradient(135deg, #0b1017 0%, #111926 100%)",
       }}
     >
-      {/* Subtle architectural grid */}
       <div
         className="pointer-events-none absolute inset-0 opacity-20"
         style={{
@@ -133,15 +140,25 @@ export default function ProjectCard({
   isPrivate,
   description,
   photo,
+  screenLabels,
   stack,
   projectLink,
   githubLink,
   index,
 }: ProjectCardProps) {
   const [expanded, setExpanded] = useState(false);
+  const [imgIdx, setImgIdx] = useState(0);
   const [imgError, setImgError] = useState(false);
-  const coverSrc = photo[0];
+
+  const safeIdx = photo.length > 0 ? imgIdx % photo.length : 0;
+  const coverSrc = photo[safeIdx];
   const hasImage = Boolean(coverSrc) && !imgError;
+
+  const stepPhoto = (delta: number) => {
+    if (photo.length <= 1) return;
+    setImgError(false);
+    setImgIdx((prev) => (prev + delta + photo.length) % photo.length);
+  };
 
   return (
     <article
@@ -159,15 +176,56 @@ export default function ProjectCard({
           <>
             <Image
               src={coverSrc}
-              alt={title}
+              alt={`${title}${screenLabels?.[safeIdx] ? ` — ${screenLabels[safeIdx]}` : ""}`}
               fill
               sizes="(max-width: 768px) 100vw, 500px"
-              className="object-cover transition-transform duration-500 group-hover:scale-[1.03]"
+              className="object-cover object-top transition-transform duration-500 group-hover:scale-[1.03]"
               onError={() => setImgError(true)}
             />
             <span className="absolute top-3 left-3 mono text-[10px] px-2 py-0.5 rounded bg-black/75 text-secondary border border-white/15 backdrop-blur-xs">
               {String(index + 2).padStart(2, "0")}
+              {screenLabels?.[safeIdx] ? ` · ${screenLabels[safeIdx]}` : ""}
             </span>
+
+            {photo.length > 1 && (
+              <>
+                <div className="absolute inset-y-0 left-2 right-2 flex items-center justify-between pointer-events-none">
+                  <button
+                    type="button"
+                    onClick={() => stepPhoto(-1)}
+                    aria-label="Previous screenshot"
+                    className="pointer-events-auto h-7 w-7 rounded-full bg-black/70 border border-white/15 text-primary hover:border-green hover:text-green flex items-center justify-center sm:opacity-0 sm:group-hover:opacity-100 transition-opacity"
+                  >
+                    <ChevronLeft size={14} />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => stepPhoto(1)}
+                    aria-label="Next screenshot"
+                    className="pointer-events-auto h-7 w-7 rounded-full bg-black/70 border border-white/15 text-primary hover:border-green hover:text-green flex items-center justify-center sm:opacity-0 sm:group-hover:opacity-100 transition-opacity"
+                  >
+                    <ChevronRight size={14} />
+                  </button>
+                </div>
+
+                <div className="absolute bottom-2.5 right-2.5 flex items-center gap-1 px-2 py-1 rounded-full bg-black/70 border border-white/15 backdrop-blur-xs">
+                  {photo.map((p, i) => (
+                    <button
+                      key={p}
+                      type="button"
+                      onClick={() => {
+                        setImgError(false);
+                        setImgIdx(i);
+                      }}
+                      aria-label={screenLabels?.[i] ?? `View screen ${i + 1}`}
+                      className={`h-1.5 rounded-full transition-all ${
+                        i === safeIdx ? "w-4 bg-green" : "w-1.5 bg-white/40 hover:bg-white/70"
+                      }`}
+                    />
+                  ))}
+                </div>
+              </>
+            )}
           </>
         ) : (
           <ProjectPlaceholder

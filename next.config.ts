@@ -1,3 +1,4 @@
+import path from "node:path";
 import type { NextConfig } from "next";
 import { initOpenNextCloudflareForDev } from "@opennextjs/cloudflare";
 
@@ -25,6 +26,7 @@ const cspHeader = `
 `;
 
 const nextConfig: NextConfig = {
+  outputFileTracingRoot: path.resolve(__dirname),
   serverExternalPackages: ["katex"],
   outputFileTracingExcludes: {
     "/*": ["./data/ioe/questions/**/*"],

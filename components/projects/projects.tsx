@@ -287,6 +287,7 @@ export default function ProjectsPage() {
               isPrivate={project.isPrivate}
               description={project.description}
               photo={project.photo}
+              screenLabels={project.screenLabels}
               stack={project.stack}
               projectLink={project.projectLink}
               githubLink={project.githubLink}
